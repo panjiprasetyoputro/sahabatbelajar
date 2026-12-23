@@ -1,9 +1,10 @@
-const CACHE_NAME = 'sahabat-belajar-v3';
+const CACHE_NAME = 'sahabat-belajar-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './curriculum.js',
+  './audio/vo/manifest.js',
   './app.js',
   './manifest.json',
   './icon.svg'

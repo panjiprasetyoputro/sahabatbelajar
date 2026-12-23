@@ -72,9 +72,9 @@
   };
 
   const VOICE_PRESETS = [
-    { id: 'pelan', label: 'Pelan (0.75×)', rate: 0.75, pitch: 1.05, hint: 'Cocok untuk Preschool 3–4 thn' },
-    { id: 'lembut-ramah', label: 'Lembut & Ramah (0.9×)', rate: 0.9, pitch: 1.08, hint: 'Default, tenang & jernih' },
-    { id: 'normal', label: 'Normal (1.0×)', rate: 1.0, pitch: 1.03, hint: 'Cocok untuk anak SD' },
+    { id: 'pelan', label: 'Pelan (0.75×)', rate: 0.75, pitch: 1.0, hint: 'Cocok untuk Preschool 3–4 thn' },
+    { id: 'lembut-ramah', label: 'Lembut & Ramah (0.9×)', rate: 0.9, pitch: 1.0, hint: 'Default, tenang & natural' },
+    { id: 'normal', label: 'Normal (1.0×)', rate: 1.0, pitch: 1.0, hint: 'Cocok untuk anak SD' },
     { id: 'agak-cepat', label: 'Agak Cepat (1.1×)', rate: 1.1, pitch: 1.0, hint: 'Opsional ulang latihan SD atas' }
   ];
 
@@ -232,9 +232,10 @@
         voiceProfileName: 'Lembut & Ramah',
         speedPreset: 'lembut-ramah',
         rate: 0.9,
-        pitch: 1.08,
+        pitch: 1.0,
         volume: 0.9,
-        iqroLockNaturalSpeed: true
+        iqroLockNaturalSpeed: true,
+        useLocalIqroAudio: false
       },
       musicEnabled: false,
       sfxEnabled: true,
@@ -468,22 +469,62 @@
     return matches.slice().sort((a, b) => scoreVoice(b, isId) - scoreVoice(a, isId))[0];
   }
 
+  let activeAudioEl = null;
+  function stopAllAudio() {
+    if (activeAudioEl) {
+      try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) { /* ignore */ }
+      activeAudioEl = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function playLocalMp3(src, rate, volume, onEnd, onFail) {
+    stopAllAudio();
+    const a = new Audio(src);
+    a.playbackRate = rate;
+    a.volume = volume;
+    activeAudioEl = a;
+    if (onEnd) a.addEventListener('ended', onEnd, { once: true });
+    a.play().catch(() => {
+      activeAudioEl = null;
+      if (onFail) onFail();
+    });
+  }
+
   function speakText(text, lang = 'id-ID', opts = {}) {
     const p = getActiveProfile();
-    const vo = p ? p.voiceOver : { enabled: true, rate: 0.9, pitch: 1.08, volume: 0.9, iqroLockNaturalSpeed: true };
+    const vo = p ? p.voiceOver : { enabled: true, rate: 0.9, pitch: 1.0, volume: 0.9, iqroLockNaturalSpeed: true };
     if (!vo.enabled && !opts.force) return;
 
-    // Optional local Iqro mp3 playback locked at 1.0x natural speed
+    // 1) Optional local human-recorded Iqro mp3 locked at 1.0x natural speed
     if (opts.audioFile && vo.useLocalIqroAudio) {
-      const a = new Audio(opts.audioFile);
-      a.playbackRate = vo.iqroLockNaturalSpeed ? 1.0 : vo.rate;
-      a.volume = vo.volume ?? 0.9;
-      a.play().catch(() => {
-        // Graceful fallback to TTS when local mp3 is not placed yet
-        runTTS(text, lang, vo, opts.onBoundary, opts.onEnd);
-      });
+      playLocalMp3(
+        opts.audioFile,
+        vo.iqroLockNaturalSpeed ? 1.0 : (vo.rate ?? 0.9),
+        vo.volume ?? 0.9,
+        opts.onEnd,
+        () => runTTS(text, lang, vo, opts.onBoundary, opts.onEnd)
+      );
       return;
     }
+
+    // 2) Pre-generated Neural TTS MP3 (id-ID-GadisNeural / en-US-AnaNeural) if available
+    const voMap = window.SAHABAT_VO_MANIFEST || {};
+    const mappedSrc = voMap[`${lang}|${text}`] || voMap[text];
+    if (mappedSrc) {
+      playLocalMp3(
+        mappedSrc,
+        vo.rate ?? 0.9,
+        vo.volume ?? 0.9,
+        opts.onEnd,
+        () => runTTS(text, lang, vo, opts.onBoundary, opts.onEnd)
+      );
+      return;
+    }
+
+    // 3) Browser Web Speech API fallback (neutral pitch 1.0 for more natural tone)
     runTTS(text, lang, vo, opts.onBoundary, opts.onEnd);
   }
 
@@ -493,12 +534,12 @@
       return;
     }
     try {
-      window.speechSynthesis.cancel();
+      stopAllAudio();
       const utter = new SpeechSynthesisUtterance(text);
       const isId = (lang || '').toLowerCase().startsWith('id') || (lang || '').toLowerCase().startsWith('in');
       utter.lang = isId ? 'id-ID' : lang;
       utter.rate = vo.rate ?? 0.9;
-      utter.pitch = vo.pitch ?? 1.08;
+      utter.pitch = 1.0; // Neutral pitch prevents robotic/chipmunk tone across OS TTS engines
       utter.volume = vo.volume ?? 0.9;
       const v = pickVoice(lang, isId ? (vo.preferredVoiceURI || '') : '');
       if (v) {
@@ -1260,6 +1301,10 @@
             <span>Kunci Kecepatan Alami Iqro (1.0×)</span>
             <button class="switch ${p.voiceOver.iqroLockNaturalSpeed ? 'on' : ''}" id="toggle-iqro-lock" type="button" aria-label="Toggle Iqro Natural Speed"></button>
           </div>
+          <div class="toggle-row">
+            <span>Gunakan Rekaman MP3 Iqro Lokal</span>
+            <button class="switch ${p.voiceOver.useLocalIqroAudio ? 'on' : ''}" id="toggle-iqro-mp3" type="button" aria-label="Toggle Iqro MP3"></button>
+          </div>
           <div class="form-row" style="margin-top:10px;">
             <label>Preset Kecepatan VO</label>
             <div class="pill-group">
@@ -1631,6 +1676,8 @@
     if (tSfx) tSfx.onclick = () => { p.sfxEnabled = !p.sfxEnabled; saveState(); render(); };
     const tIqroLock = document.getElementById('toggle-iqro-lock');
     if (tIqroLock) tIqroLock.onclick = () => { p.voiceOver.iqroLockNaturalSpeed = !p.voiceOver.iqroLockNaturalSpeed; saveState(); render(); };
+    const tIqroMp3 = document.getElementById('toggle-iqro-mp3');
+    if (tIqroMp3) tIqroMp3.onclick = () => { p.voiceOver.useLocalIqroAudio = !p.voiceOver.useLocalIqroAudio; saveState(); render(); };
 
     document.querySelectorAll('[data-vo-preset]').forEach((el) => {
       el.onclick = () => {
