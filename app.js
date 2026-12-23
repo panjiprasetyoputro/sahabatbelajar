@@ -408,12 +408,64 @@
     }
   };
 
-  function pickVoice(lang) {
+  let cachedVoices = [];
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+    return cachedVoices;
+  }
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function isIndonesianVoice(v) {
+    const vl = (v.lang || '').toLowerCase().replace('_', '-');
+    const vn = (v.name || '').toLowerCase();
+    return vl === 'id-id' || vl === 'in-id' || vl.startsWith('id-') || vl.startsWith('in-') || vl === 'id' || vn.includes('indonesia');
+  }
+
+  function getVoicesForLang(lang = 'id-ID') {
+    const voices = refreshVoices();
+    const isId = (lang || '').toLowerCase().startsWith('id') || (lang || '').toLowerCase().startsWith('in');
+    if (isId) return voices.filter(isIndonesianVoice);
+    const prefix = (lang || 'en').toLowerCase().slice(0, 2);
+    return voices.filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(prefix));
+  }
+
+  function scoreVoice(v, isId) {
+    const name = (v.name || '').toLowerCase();
+    const lang = (v.lang || '').toLowerCase().replace('_', '-');
+    let score = 0;
+    if (isId && (lang === 'id-id' || lang === 'in-id')) score += 20;
+    if (name.includes('natural') || name.includes('neural') || name.includes('enhanced') || name.includes('premium')) score += 40;
+    if (name.includes('google bahasa indonesia')) score += 35;
+    if (name.includes('gadis')) score += 34; // Microsoft Gadis (friendly female ID)
+    if (name.includes('damayanti')) score += 30; // Apple iOS/macOS ID
+    if (name.includes('ardi')) score += 22;
+    if (name.includes('google')) score += 15;
+    if (name.includes('female') || name.includes('perempuan')) score += 8;
+    if (!v.localService) score += 5; // cloud neural voices tend to sound smoother
+    return score;
+  }
+
+  function pickVoice(lang, preferredURI = '') {
     if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const target = lang.toLowerCase();
-    const exact = voices.find((v) => v.lang.toLowerCase().startsWith(target.slice(0, 2)));
-    return exact || voices[0] || null;
+    const isId = (lang || '').toLowerCase().startsWith('id') || (lang || '').toLowerCase().startsWith('in');
+    const matches = getVoicesForLang(lang);
+    if (preferredURI) {
+      const chosen = matches.find((v) => v.voiceURI === preferredURI);
+      if (chosen) return chosen;
+    }
+    if (matches.length === 0) {
+      // Do NOT force voices[0] (often an English voice reading Indonesian awkwardly)
+      return null;
+    }
+    return matches.slice().sort((a, b) => scoreVoice(b, isId) - scoreVoice(a, isId))[0];
   }
 
   function speakText(text, lang = 'id-ID', opts = {}) {
@@ -443,12 +495,16 @@
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
+      const isId = (lang || '').toLowerCase().startsWith('id') || (lang || '').toLowerCase().startsWith('in');
+      utter.lang = isId ? 'id-ID' : lang;
       utter.rate = vo.rate ?? 0.9;
       utter.pitch = vo.pitch ?? 1.08;
       utter.volume = vo.volume ?? 0.9;
-      const v = pickVoice(lang);
-      if (v) utter.voice = v;
+      const v = pickVoice(lang, isId ? (vo.preferredVoiceURI || '') : '');
+      if (v) {
+        utter.voice = v;
+        utter.lang = v.lang || utter.lang;
+      }
       if (onBoundary) utter.onboundary = onBoundary;
       if (onEnd) utter.onend = onEnd;
       window.speechSynthesis.speak(utter);
@@ -1212,6 +1268,19 @@
               `).join('')}
             </div>
           </div>
+          <div class="form-row">
+            <label for="pd-vo-voice">Suara Perangkat (Bahasa Indonesia)</label>
+            ${(() => {
+              const idVoices = getVoicesForLang('id-ID');
+              if (idVoices.length === 0) {
+                return `<div style="font-size:0.84rem;color:#9A3412;background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:14px;padding:8px 12px;font-weight:700;">Perangkat ini belum memiliki paket suara Bahasa Indonesia (id-ID). Aplikasi memakai fallback browser — untuk hasil paling natural, pakai Chrome di Android/Windows atau Safari iOS (suara Damayanti).</div>`;
+              }
+              return `<select id="pd-vo-voice" class="select">
+                <option value="" ${!p.voiceOver.preferredVoiceURI ? 'selected' : ''}>Otomatis (terbaik di perangkat)</option>
+                ${idVoices.map((v) => `<option value="${escapeHtml(v.voiceURI)}" ${p.voiceOver.preferredVoiceURI === v.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')}
+              </select>`;
+            })()}
+          </div>
           <button class="big-btn blue" id="btn-test-voice" type="button" style="width:100%;">🎧 Coba Suara (${p.voiceOver.rate}×)</button>
         </div>
 
@@ -1575,6 +1644,12 @@
         render();
       };
     });
+    const pdVoice = document.getElementById('pd-vo-voice');
+    if (pdVoice) pdVoice.onchange = () => {
+      p.voiceOver.preferredVoiceURI = pdVoice.value;
+      saveState();
+      showToast('Suara Bahasa Indonesia diperbarui!');
+    };
     const testVoice = document.getElementById('btn-test-voice');
     if (testVoice) testVoice.onclick = () => speakText(`Halo ${p.name}! Ini contoh suara lembut dan ramah dari Sahabat Belajar.`, 'id-ID', { force: true });
 
