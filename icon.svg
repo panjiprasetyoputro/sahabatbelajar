@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="44" fill="#FFFDF5"/>
+  <circle cx="96" cy="96" r="76" fill="#D1FAE5"/>
+  <!-- Kiki the cheerful Kancil icon -->
+  <ellipse cx="64" cy="54" rx="14" ry="26" transform="rotate(-18 64 54)" fill="#F59E0B"/>
+  <ellipse cx="128" cy="54" rx="14" ry="26" transform="rotate(18 128 54)" fill="#F59E0B"/>
+  <ellipse cx="65" cy="56" rx="7" ry="15" transform="rotate(-18 65 56)" fill="#FDE68A"/>
+  <ellipse cx="127" cy="56" rx="7" ry="15" transform="rotate(18 127 56)" fill="#FDE68A"/>
+  <circle cx="96" cy="102" r="46" fill="#F59E0B"/>
+  <ellipse cx="96" cy="116" rx="28" ry="22" fill="#FEF3C7"/>
+  <circle cx="78" cy="94" r="7" fill="#2D3748"/>
+  <circle cx="114" cy="94" r="7" fill="#2D3748"/>
+  <circle cx="80" cy="92" r="2.5" fill="#FFFFFF"/>
+  <circle cx="116" cy="92" r="2.5" fill="#FFFFFF"/>
+  <ellipse cx="96" cy="109" rx="7" ry="5" fill="#2D3748"/>
+  <path d="M86 121 Q96 130 106 121" fill="none" stroke="#2D3748" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="66" cy="108" r="7" fill="#FDBA74" opacity="0.7"/>
+  <circle cx="126" cy="108" r="7" fill="#FDBA74" opacity="0.7"/>
+  <!-- Golden star badge -->
+  <path d="M148 34 L152.5 45 L164.5 45.8 L155.3 53.5 L158.2 65 L148 58.6 L137.8 65 L140.7 53.5 L131.5 45.8 L143.5 45 Z" fill="#FACC15" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+</svg>
