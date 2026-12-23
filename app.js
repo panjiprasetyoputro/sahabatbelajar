@@ -1698,7 +1698,12 @@
       showToast('Suara Bahasa Indonesia diperbarui!');
     };
     const testVoice = document.getElementById('btn-test-voice');
-    if (testVoice) testVoice.onclick = () => speakText(`Halo ${p.name}! Ini contoh suara lembut dan ramah dari Sahabat Belajar.`, 'id-ID', { force: true });
+    if (testVoice) testVoice.onclick = () => {
+      const sample = 'Ini contoh suara lembut dan ramah dari Sahabat Belajar.';
+      const hasMp3 = Boolean((window.SAHABAT_VO_MANIFEST || {})[`id-ID|${sample}`]);
+      showToast(hasMp3 ? '🎧 Memutar MP3 Neural (id-ID-GadisNeural)' : '🔊 Memutar Web Speech API (fallback)');
+      speakText(sample, 'id-ID', { force: true });
+    };
 
     document.querySelectorAll('[data-rem-toggle]').forEach((el) => {
       el.onclick = () => {
