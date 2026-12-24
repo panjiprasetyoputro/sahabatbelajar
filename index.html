@@ -16,6 +16,59 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-dots"></div>
+    <div class="scene-sun"></div>
+    <svg class="scene-cloud cloud-1" viewBox="0 0 180 76" fill="none">
+      <path d="M28 62h124c16 0 28-10 28-23 0-12-10-22-23-23-4-11-16-16-28-16-15 0-28 9-33 21-4-3-9-4-15-4-12 0-23 8-26 19-10 2-18 10-18 20 0 3 2 6 1 6z" fill="#FFFFFF"/>
+      <path d="M36 58h110" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <svg class="scene-cloud cloud-2" viewBox="0 0 160 68" fill="none">
+      <path d="M24 56h112c14 0 24-9 24-21s-10-20-22-21c-4-9-14-14-25-14-13 0-24 8-29 18-4-2-9-3-14-3-11 0-20 7-23 17-9 2-16 9-16 18 0 3-1 6-7 6z" fill="#FFFFFF"/>
+      <path d="M32 52h98" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <svg class="scene-cloud cloud-3" viewBox="0 0 140 58" fill="none">
+      <path d="M20 48h100c12 0 20-8 20-18s-8-17-19-18c-3-7-12-12-22-12-11 0-21 7-25 16-3-2-7-3-12-3-9 0-17 6-19 14-8 2-14 8-14 15 0 3-2 6-9 6z" fill="#FFFFFF"/>
+    </svg>
+    <svg class="scene-sparkle sp-1" viewBox="0 0 28 28" fill="none"><path d="M14 2l2.6 8.4L25 13l-8.4 2.6L14 24l-2.6-8.4L3 13l8.4-2.6z" fill="#FACC15"/></svg>
+    <svg class="scene-sparkle sp-2" viewBox="0 0 28 28" fill="none"><path d="M14 2l2.6 8.4L25 13l-8.4 2.6L14 24l-2.6-8.4L3 13l8.4-2.6z" fill="#34D399"/></svg>
+    <svg class="scene-sparkle sp-3" viewBox="0 0 28 28" fill="none"><path d="M14 2l2.6 8.4L25 13l-8.4 2.6L14 24l-2.6-8.4L3 13l8.4-2.6z" fill="#F472B6"/></svg>
+    <svg class="scene-sparkle sp-4" viewBox="0 0 28 28" fill="none"><path d="M14 2l2.6 8.4L25 13l-8.4 2.6L14 24l-2.6-8.4L3 13l8.4-2.6z" fill="#60A5FA"/></svg>
+    <svg class="scene-hills" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="none">
+      <path d="M0 120 C220 40, 460 155, 760 85 C1060 15, 1260 110, 1440 70 L1440 220 L0 220 Z" fill="#BBF7D0" opacity="0.85"/>
+      <path d="M0 145 C260 190, 520 95, 860 155 C1140 205, 1320 125, 1440 140 L1440 220 L0 220 Z" fill="#86EFAC" opacity="0.9"/>
+      <path d="M0 178 C320 138, 680 208, 1060 162 C1260 138, 1380 172, 1440 166 L1440 220 L0 220 Z" fill="#4ADE80" opacity="0.65"/>
+      <g class="meadow-flowers">
+        <circle cx="110" cy="170" r="6" fill="#FDE047"/><circle cx="110" cy="170" r="2.6" fill="#F59E0B"/>
+        <circle cx="240" cy="152" r="5" fill="#FBCFE8"/><circle cx="240" cy="152" r="2.2" fill="#EC4899"/>
+        <circle cx="385" cy="184" r="6" fill="#FFFFFF"/><circle cx="385" cy="184" r="2.6" fill="#FACC15"/>
+        <circle cx="620" cy="166" r="5" fill="#FEF08A"/><circle cx="620" cy="166" r="2.2" fill="#EA580C"/>
+        <circle cx="960" cy="182" r="6" fill="#FFFFFF"/><circle cx="960" cy="182" r="2.5" fill="#FACC15"/>
+        <circle cx="1180" cy="162" r="5.5" fill="#FBCFE8"/><circle cx="1180" cy="162" r="2.3" fill="#EC4899"/>
+        <circle cx="1340" cy="176" r="6" fill="#FDE047"/><circle cx="1340" cy="176" r="2.5" fill="#F59E0B"/>
+      </g>
+    </svg>
+  </div>
+  <div class="scene-night-bg" aria-hidden="true">
+    <svg class="night-stars" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMid slice" fill="none">
+      <circle cx="140" cy="80" r="3" fill="#FEF08A"/><circle cx="310" cy="140" r="2" fill="#E0F2FE"/>
+      <circle cx="480" cy="60" r="3.5" fill="#FDE047"/><circle cx="670" cy="120" r="2.2" fill="#FFFFFF"/>
+      <circle cx="890" cy="70" r="3" fill="#FEF08A"/><circle cx="1040" cy="150" r="2.4" fill="#BAE6FD"/>
+      <circle cx="1220" cy="85" r="3.2" fill="#FDE047"/><circle cx="1340" cy="180" r="2" fill="#FFFFFF"/>
+      <circle cx="210" cy="240" r="2.2" fill="#BAE6FD"/><circle cx="1150" cy="250" r="2.5" fill="#FEF08A"/>
+      <path d="M520 190l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FDE047"/>
+      <path d="M980 110l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FFFFFF"/>
+      <path d="M260 110l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="#93C5FD"/>
+    </svg>
+    <svg class="night-moon" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="48" fill="#FEF08A" opacity="0.16"/>
+      <path d="M74 22a38 38 0 1 0 24 64A32 32 0 1 1 74 22z" fill="#FEF08A"/>
+    </svg>
+    <svg class="night-hills" viewBox="0 0 1440 200" preserveAspectRatio="none" fill="none">
+      <path d="M0 110 C280 55, 580 145, 920 85 C1180 42, 1340 105, 1440 80 L1440 200 L0 200 Z" fill="#1E293B"/>
+      <path d="M0 148 C340 185, 680 110, 1080 158 C1260 178, 1380 138, 1440 145 L1440 200 L0 200 Z" fill="#0F172A"/>
+    </svg>
+  </div>
   <div id="app" class="app-shell"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="modal-root"></div>

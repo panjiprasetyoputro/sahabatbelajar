@@ -105,19 +105,21 @@
   };
 
   /* ======================== MASCOT SVG ILLUSTRATIONS ======================== */
+  let mascotUidCounter = 0;
+
   function renderAccessorySVG(accessoryId) {
     if (!accessoryId) return '';
     if (accessoryId === 'acc-crown') {
-      return '<g transform="translate(50 8)"><path d="M12 24 L17 8 L28 18 L40 4 L52 18 L63 8 L68 24 Z" fill="#FACC15" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="18" r="3" fill="#EF4444"/></g>';
+      return '<g transform="translate(50 6)"><path d="M12 24 L17 7 L29 17 L40 3 L51 17 L63 7 L68 24 Z" fill="#FACC15" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/><path d="M16 20 L64 20" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="17" r="3.4" fill="#EF4444"/><circle cx="24" cy="19" r="2.2" fill="#38BDF8"/><circle cx="56" cy="19" r="2.2" fill="#10B981"/></g>';
     }
     if (accessoryId === 'acc-hat') {
-      return '<g transform="translate(52 0)"><rect x="14" y="18" width="48" height="8" rx="4" fill="#1E293B"/><rect x="24" y="0" width="28" height="22" rx="6" fill="#334155"/><rect x="24" y="14" width="28" height="5" fill="#F59E0B"/></g>';
+      return '<g transform="translate(52 -1)"><rect x="12" y="19" width="52" height="9" rx="4.5" fill="#1E293B"/><rect x="22" y="1" width="32" height="22" rx="7" fill="#334155"/><rect x="26" y="4" width="6" height="12" rx="3" fill="#475569" opacity="0.7"/><rect x="22" y="14" width="32" height="5" fill="#F59E0B"/><circle cx="38" cy="16.5" r="2.2" fill="#FEF08A"/></g>';
     }
     if (accessoryId === 'acc-glasses') {
-      return '<g transform="translate(46 74)"><rect x="4" y="2" width="32" height="20" rx="8" fill="#1E293B" opacity="0.88"/><rect x="52" y="2" width="32" height="20" rx="8" fill="#1E293B" opacity="0.88"/><line x1="36" y1="10" x2="52" y2="10" stroke="#1E293B" stroke-width="4"/><line x1="10" y1="7" x2="18" y2="14" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/><line x1="58" y1="7" x2="66" y2="14" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></g>';
+      return '<g transform="translate(46 73)"><rect x="3" y="2" width="34" height="21" rx="9" fill="#0F172A" opacity="0.9"/><rect x="51" y="2" width="34" height="21" rx="9" fill="#0F172A" opacity="0.9"/><line x1="37" y1="11" x2="51" y2="11" stroke="#0F172A" stroke-width="4.5"/><path d="M9 8 L17 15" stroke="#BAE6FD" stroke-width="2.6" stroke-linecap="round"/><path d="M17 6 L21 10" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round"/><path d="M57 8 L65 15" stroke="#BAE6FD" stroke-width="2.6" stroke-linecap="round"/><path d="M65 6 L69 10" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round"/></g>';
     }
     if (accessoryId === 'acc-bow') {
-      return '<g transform="translate(56 20)"><path d="M28 14 C16 2 4 6 6 16 C8 26 20 24 28 16 Z" fill="#EC4899"/><path d="M28 14 C40 2 52 6 50 16 C48 26 36 24 28 16 Z" fill="#EC4899"/><circle cx="28" cy="15" r="5" fill="#FDE047"/></g>';
+      return '<g transform="translate(56 18)"><path d="M28 15 C14 1 2 6 5 18 C8 29 20 26 28 17 Z" fill="#EC4899" stroke="#BE185D" stroke-width="2"/><path d="M28 15 C42 1 54 6 51 18 C48 29 36 26 28 17 Z" fill="#F472B6" stroke="#BE185D" stroke-width="2"/><circle cx="28" cy="16" r="5.5" fill="#FDE047" stroke="#D97706" stroke-width="2"/></g>';
     }
     return '';
   }
@@ -125,81 +127,110 @@
   function mascotSVG(id, opts = {}) {
     const sleepy = Boolean(opts.sleepy);
     const acc = opts.accessory || '';
+    const uid = `m${++mascotUidCounter}`;
     const eyes = sleepy
-      ? '<path d="M64 88 Q72 95 80 88" fill="none" stroke="#2D3748" stroke-width="4.5" stroke-linecap="round"/><path d="M100 88 Q108 95 116 88" fill="none" stroke="#2D3748" stroke-width="4.5" stroke-linecap="round"/>'
-      : '<circle cx="72" cy="86" r="7.5" fill="#2D3748"/><circle cx="108" cy="86" r="7.5" fill="#2D3748"/><circle cx="74.5" cy="83.5" r="2.6" fill="#fff"/><circle cx="110.5" cy="83.5" r="2.6" fill="#fff"/>';
+      ? '<path d="M62 88 Q72 96 82 88" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/><path d="M98 88 Q108 96 118 88" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>'
+      : '<circle cx="72" cy="86" r="8.2" fill="#1E293B"/><circle cx="108" cy="86" r="8.2" fill="#1E293B"/><circle cx="75" cy="82.8" r="3" fill="#FFFFFF"/><circle cx="111" cy="82.8" r="3" fill="#FFFFFF"/><circle cx="69.5" cy="89" r="1.4" fill="#FFFFFF" opacity="0.85"/><circle cx="105.5" cy="89" r="1.4" fill="#FFFFFF" opacity="0.85"/>';
     const smile = sleepy
-      ? '<ellipse cx="90" cy="116" rx="6" ry="5" fill="#2D3748" opacity="0.65"/>'
-      : '<path d="M80 112 Q90 122 100 112" fill="none" stroke="#2D3748" stroke-width="4" stroke-linecap="round"/>';
-    const zzz = sleepy
-      ? '<text x="132" y="34" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#93C5FD">Zzz</text>'
-      : '';
+      ? '<ellipse cx="90" cy="117" rx="6" ry="4.5" fill="#2D3748" opacity="0.6"/>'
+      : '<path d="M79 112 Q90 123 101 112" fill="none" stroke="#2D3748" stroke-width="4" stroke-linecap="round"/>';
+    const sparkles = sleepy
+      ? '<g class="mascot-zzz"><text x="128" y="38" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#93C5FD">Zzz</text></g>'
+      : '<path d="M26 42l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FACC15" opacity="0.85"/><circle cx="152" cy="48" r="4" fill="#FFFFFF" opacity="0.9"/><circle cx="34" cy="138" r="3.5" fill="#FFFFFF" opacity="0.85"/><path d="M150 130l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#FDE047" opacity="0.8"/>';
+    const groundShadow = '<ellipse cx="90" cy="156" rx="44" ry="8" fill="#0F172A" opacity="0.09"/>';
 
+    let defs = '';
     let body = '';
     if (id === 'kiki') {
-      // Kancil (mouse deer) - warm amber/orange
+      defs = `<defs>
+        <radialGradient id="${uid}-bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#ECFDF5"/><stop offset="100%" stop-color="#A7F3D0"/></radialGradient>
+        <linearGradient id="${uid}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+      </defs>`;
       body = `
-        <circle cx="90" cy="96" r="76" fill="#D1FAE5" opacity="0.9"/>
-        <ellipse cx="56" cy="48" rx="13" ry="26" transform="rotate(-18 56 48)" fill="#EA8C2A"/>
-        <ellipse cx="124" cy="48" rx="13" ry="26" transform="rotate(18 124 48)" fill="#EA8C2A"/>
-        <ellipse cx="57" cy="50" rx="6.5" ry="15" transform="rotate(-18 57 50)" fill="#FDE68A"/>
-        <ellipse cx="123" cy="50" rx="6.5" ry="15" transform="rotate(18 123 50)" fill="#FDE68A"/>
-        <circle cx="90" cy="96" r="46" fill="#F59E0B"/>
-        <ellipse cx="90" cy="110" rx="28" ry="22" fill="#FEF3C7"/>
+        <circle cx="90" cy="94" r="76" fill="url(#${uid}-bg)" stroke="#FFFFFF" stroke-width="4"/>
+        ${groundShadow}
+        <ellipse cx="56" cy="46" rx="13.5" ry="27" transform="rotate(-18 56 46)" fill="#EA580C"/>
+        <ellipse cx="124" cy="46" rx="13.5" ry="27" transform="rotate(18 124 46)" fill="#EA580C"/>
+        <ellipse cx="57" cy="48" rx="6.8" ry="16" transform="rotate(-18 57 48)" fill="#FEF08A"/>
+        <ellipse cx="123" cy="48" rx="6.8" ry="16" transform="rotate(18 123 48)" fill="#FEF08A"/>
+        <circle cx="90" cy="96" r="47" fill="url(#${uid}-fur)"/>
+        <ellipse cx="90" cy="64" rx="22" ry="9" fill="#FEF3C7" opacity="0.28"/>
+        <ellipse cx="90" cy="111" rx="29" ry="22" fill="#FEF3C7"/>
         ${eyes}
-        <circle cx="58" cy="100" r="7" fill="#FDBA74" opacity="0.75"/>
-        <circle cx="122" cy="100" r="7" fill="#FDBA74" opacity="0.75"/>
-        <ellipse cx="90" cy="101" rx="7" ry="5" fill="#2D3748"/>
+        <ellipse cx="56" cy="102" rx="8.5" ry="5.5" fill="#FB923C" opacity="0.65"/>
+        <ellipse cx="124" cy="102" rx="8.5" ry="5.5" fill="#FB923C" opacity="0.65"/>
+        <ellipse cx="90" cy="101" rx="7.5" ry="5.2" fill="#1E293B"/>
+        <circle cx="88" cy="99.5" r="1.6" fill="#FFFFFF" opacity="0.7"/>
         ${smile}`;
     } else if (id === 'riri') {
-      // Rusa (deer) - friendly sky blue bg, caramel fur, tiny antlers
+      defs = `<defs>
+        <radialGradient id="${uid}-bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#EFF6FF"/><stop offset="100%" stop-color="#BFDBFE"/></radialGradient>
+        <linearGradient id="${uid}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6AD55"/><stop offset="100%" stop-color="#C05621"/></linearGradient>
+      </defs>`;
       body = `
-        <circle cx="90" cy="96" r="76" fill="#DBEAFE" opacity="0.95"/>
-        <path d="M62 56 L50 28 M50 40 L40 34 M50 40 L58 32" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
-        <path d="M118 56 L130 28 M130 40 L140 34 M130 40 L122 32" stroke="#92400E" stroke-width="6" stroke-linecap="round"/>
-        <ellipse cx="48" cy="70" rx="16" ry="10" transform="rotate(-24 48 70)" fill="#D97706"/>
-        <ellipse cx="132" cy="70" rx="16" ry="10" transform="rotate(24 132 70)" fill="#D97706"/>
-        <circle cx="90" cy="96" r="46" fill="#E09F5A"/>
-        <ellipse cx="90" cy="110" rx="27" ry="22" fill="#FFF7ED"/>
-        <circle cx="72" cy="68" r="4" fill="#FFF7ED" opacity="0.8"/>
-        <circle cx="108" cy="68" r="4" fill="#FFF7ED" opacity="0.8"/>
+        <circle cx="90" cy="94" r="76" fill="url(#${uid}-bg)" stroke="#FFFFFF" stroke-width="4"/>
+        ${groundShadow}
+        <path d="M62 56 L50 26 M50 38 L39 32 M50 38 L59 30" stroke="#7C2D12" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M118 56 L130 26 M130 38 L141 32 M130 38 L121 30" stroke="#7C2D12" stroke-width="6.5" stroke-linecap="round"/>
+        <ellipse cx="47" cy="70" rx="17" ry="10.5" transform="rotate(-24 47 70)" fill="#C2410C"/>
+        <ellipse cx="133" cy="70" rx="17" ry="10.5" transform="rotate(24 133 70)" fill="#C2410C"/>
+        <ellipse cx="48" cy="70" rx="9" ry="5" transform="rotate(-24 48 70)" fill="#FDE68A" opacity="0.75"/>
+        <ellipse cx="132" cy="70" rx="9" ry="5" transform="rotate(24 132 70)" fill="#FDE68A" opacity="0.75"/>
+        <circle cx="90" cy="96" r="47" fill="url(#${uid}-fur)"/>
+        <ellipse cx="90" cy="111" rx="28" ry="22" fill="#FFF7ED"/>
+        <circle cx="72" cy="67" r="4.5" fill="#FFF7ED" opacity="0.9"/>
+        <circle cx="108" cy="67" r="4.5" fill="#FFF7ED" opacity="0.9"/>
+        <circle cx="90" cy="61" r="3" fill="#FFF7ED" opacity="0.75"/>
         ${eyes}
-        <circle cx="58" cy="102" r="7" fill="#FCA5A5" opacity="0.65"/>
-        <circle cx="122" cy="102" r="7" fill="#FCA5A5" opacity="0.65"/>
-        <ellipse cx="90" cy="101" rx="8" ry="5.5" fill="#7C2D12"/>
+        <ellipse cx="56" cy="103" rx="8.5" ry="5.5" fill="#FB7185" opacity="0.52"/>
+        <ellipse cx="124" cy="103" rx="8.5" ry="5.5" fill="#FB7185" opacity="0.52"/>
+        <ellipse cx="90" cy="101" rx="8.2" ry="5.5" fill="#7C2D12"/>
+        <circle cx="88" cy="99.5" r="1.6" fill="#FFFFFF" opacity="0.7"/>
         ${smile}`;
     } else if (id === 'bobo') {
-      // Beruang Madu (sun bear) - warm cocoa + golden chest mark
+      defs = `<defs>
+        <radialGradient id="${uid}-bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FDE68A"/></radialGradient>
+        <linearGradient id="${uid}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8D6E63"/><stop offset="100%" stop-color="#4E342E"/></linearGradient>
+      </defs>`;
       body = `
-        <circle cx="90" cy="96" r="76" fill="#FEF3C7" opacity="0.95"/>
-        <circle cx="56" cy="56" r="18" fill="#5C4033"/>
-        <circle cx="124" cy="56" r="18" fill="#5C4033"/>
-        <circle cx="56" cy="56" r="9" fill="#FDE68A"/>
-        <circle cx="124" cy="56" r="9" fill="#FDE68A"/>
-        <circle cx="90" cy="98" r="48" fill="#6D4C41"/>
-        <path d="M68 140 Q90 156 112 140" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
-        <ellipse cx="90" cy="110" rx="28" ry="22" fill="#FDE68A"/>
+        <circle cx="90" cy="94" r="76" fill="url(#${uid}-bg)" stroke="#FFFFFF" stroke-width="4"/>
+        ${groundShadow}
+        <circle cx="55" cy="54" r="19" fill="#4E342E"/>
+        <circle cx="125" cy="54" r="19" fill="#4E342E"/>
+        <circle cx="55" cy="54" r="9.5" fill="#FDE68A"/>
+        <circle cx="125" cy="54" r="9.5" fill="#FDE68A"/>
+        <circle cx="90" cy="98" r="49" fill="url(#${uid}-fur)"/>
+        <path d="M68 140 Q90 156 112 140" fill="none" stroke="#FBBF24" stroke-width="10" stroke-linecap="round"/>
+        <ellipse cx="90" cy="111" rx="29" ry="22" fill="#FEF3C7"/>
         ${eyes}
-        <circle cx="56" cy="102" r="7" fill="#FDBA74" opacity="0.6"/>
-        <circle cx="124" cy="102" r="7" fill="#FDBA74" opacity="0.6"/>
-        <ellipse cx="90" cy="101" rx="8.5" ry="6" fill="#2D3748"/>
+        <ellipse cx="55" cy="103" rx="8.5" ry="5.5" fill="#FDBA74" opacity="0.62"/>
+        <ellipse cx="125" cy="103" rx="8.5" ry="5.5" fill="#FDBA74" opacity="0.62"/>
+        <ellipse cx="90" cy="101" rx="8.8" ry="6" fill="#1E293B"/>
+        <circle cx="87.5" cy="99" r="1.8" fill="#FFFFFF" opacity="0.72"/>
         ${smile}`;
     } else {
-      // Ollie (burung hantu / owl) - soft purple
+      defs = `<defs>
+        <radialGradient id="${uid}-bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#F5F3FF"/><stop offset="100%" stop-color="#DDD6FE"/></radialGradient>
+        <linearGradient id="${uid}-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient>
+      </defs>`;
       body = `
-        <circle cx="90" cy="96" r="76" fill="#EDE9FE" opacity="0.95"/>
-        <path d="M52 60 L62 34 L76 54 Z" fill="#6D28D9"/>
-        <path d="M128 60 L118 34 L104 54 Z" fill="#6D28D9"/>
-        <ellipse cx="90" cy="100" rx="46" ry="48" fill="#8B5CF6"/>
-        <ellipse cx="90" cy="118" rx="30" ry="26" fill="#F5F3FF"/>
-        <circle cx="72" cy="86" r="18" fill="#FFFFFF"/>
-        <circle cx="108" cy="86" r="18" fill="#FFFFFF"/>
+        <circle cx="90" cy="94" r="76" fill="url(#${uid}-bg)" stroke="#FFFFFF" stroke-width="4"/>
+        ${groundShadow}
+        <path d="M52 62 L62 32 L78 55 Z" fill="#5B21B6"/>
+        <path d="M128 62 L118 32 L102 55 Z" fill="#5B21B6"/>
+        <ellipse cx="90" cy="100" rx="47" ry="49" fill="url(#${uid}-fur)"/>
+        <ellipse cx="90" cy="120" rx="31" ry="26" fill="#F5F3FF"/>
+        <path d="M78 128 q4 4 8 0 m8 0 q4 4 8 0" fill="none" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="72" cy="86" r="19" fill="#FFFFFF" stroke="#EDE9FE" stroke-width="2"/>
+        <circle cx="108" cy="86" r="19" fill="#FFFFFF" stroke="#EDE9FE" stroke-width="2"/>
         ${eyes}
-        <path d="M82 99 L98 99 L90 112 Z" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
-        ${sleepy ? '<path d="M82 118 Q90 124 98 118" fill="none" stroke="#6D28D9" stroke-width="3" stroke-linecap="round"/>' : ''}`;
+        <ellipse cx="52" cy="106" rx="7" ry="4.5" fill="#F472B6" opacity="0.5"/>
+        <ellipse cx="128" cy="106" rx="7" ry="4.5" fill="#F472B6" opacity="0.5"/>
+        <path d="M81 99 L99 99 L90 113 Z" fill="#FBBF24" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+        ${sleepy ? '<path d="M82 119 Q90 125 98 119" fill="none" stroke="#6D28D9" stroke-width="3" stroke-linecap="round"/>' : ''}`;
     }
 
-    return `<svg viewBox="0 0 180 180" role="img" aria-label="${id}">${body}${renderAccessorySVG(acc)}${zzz}</svg>`;
+    return `<svg viewBox="0 0 180 180" role="img" aria-label="${id}">${defs}${body}${renderAccessorySVG(acc)}${sparkles}</svg>`;
   }
 
   /* ======================== CURRICULUM DATASET ======================== */
@@ -988,25 +1019,73 @@
     return html;
   }
 
+  /* ======================== SUBJECT DECORATION SVGS ======================== */
+  function subjectDecoSVG(subjectId) {
+    if (subjectId === 'iqro') {
+      return `<svg class="subject-deco" viewBox="0 0 110 110" aria-hidden="true" fill="none">
+        <path d="M64 16a34 34 0 1 0 28 52A28 28 0 1 1 64 16z" fill="#10B981" opacity="0.22"/>
+        <path d="M76 26l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#F59E0B" opacity="0.5"/>
+        <circle cx="34" cy="24" r="5" fill="#34D399" opacity="0.35"/>
+      </svg>`;
+    }
+    if (subjectId === 'membaca') {
+      return `<svg class="subject-deco" viewBox="0 0 110 110" aria-hidden="true" fill="none">
+        <path d="M18 32c16-6 30-2 37 6v48c-8-7-21-11-37-6V32z" fill="#3B82F6" opacity="0.2"/>
+        <path d="M92 32c-16-6-30-2-37 6v48c8-7 21-11 37-6V32z" fill="#60A5FA" opacity="0.26"/>
+        <text x="64" y="26" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#2563EB" opacity="0.3">ABC</text>
+      </svg>`;
+    }
+    if (subjectId === 'berhitung') {
+      return `<svg class="subject-deco" viewBox="0 0 110 110" aria-hidden="true" fill="none">
+        <circle cx="32" cy="70" r="18" fill="#FBBF24" opacity="0.28"/>
+        <circle cx="76" cy="56" r="24" fill="#F59E0B" opacity="0.2"/>
+        <text x="20" y="38" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#EA580C" opacity="0.32">123</text>
+        <text x="68" y="88" font-family="Fredoka,sans-serif" font-size="26" font-weight="700" fill="#D97706" opacity="0.34">+</text>
+      </svg>`;
+    }
+    return `<svg class="subject-deco" viewBox="0 0 110 110" aria-hidden="true" fill="none">
+      <rect x="20" y="26" width="66" height="44" rx="18" fill="#8B5CF6" opacity="0.18"/>
+      <path d="M40 68l-8 14 20-12" fill="#8B5CF6" opacity="0.18"/>
+      <text x="34" y="55" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#7C3AED" opacity="0.35">Hi!</text>
+      <circle cx="88" cy="24" r="7" fill="#F472B6" opacity="0.35"/>
+    </svg>`;
+  }
+
   /* ======================== SCREENS ======================== */
   function renderProfileSelect() {
     return `
       <main class="profile-screen">
-        <div class="mascot-stage large" style="margin:0 auto;">${mascotSVG('kiki')}</div>
+        <div class="welcome-arch">
+          <svg class="welcome-rainbow" viewBox="0 0 360 175" aria-hidden="true" fill="none">
+            <path d="M35 155 A145 145 0 0 1 325 155" stroke="#FB7185" stroke-width="18" stroke-linecap="round" opacity="0.72"/>
+            <path d="M55 155 A125 125 0 0 1 305 155" stroke="#FBBF24" stroke-width="18" stroke-linecap="round" opacity="0.78"/>
+            <path d="M75 155 A105 105 0 0 1 285 155" stroke="#34D399" stroke-width="18" stroke-linecap="round" opacity="0.78"/>
+            <path d="M95 155 A85 85 0 0 1 265 155" stroke="#60A5FA" stroke-width="18" stroke-linecap="round" opacity="0.75"/>
+            <path d="M115 155 A65 65 0 0 1 245 155" stroke="#A78BFA" stroke-width="18" stroke-linecap="round" opacity="0.72"/>
+            <g transform="translate(8 118)"><ellipse cx="38" cy="28" rx="34" ry="18" fill="#FFFFFF"/><circle cx="26" cy="18" r="16" fill="#FFFFFF"/><circle cx="48" cy="15" r="18" fill="#FFFFFF"/></g>
+            <g transform="translate(268 118)"><ellipse cx="38" cy="28" rx="34" ry="18" fill="#FFFFFF"/><circle cx="28" cy="16" r="17" fill="#FFFFFF"/><circle cx="50" cy="18" r="15" fill="#FFFFFF"/></g>
+            <path d="M46 52l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FACC15"/>
+            <path d="M312 46l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#F472B6"/>
+          </svg>
+          <div class="mascot-stage large welcome-mascot">${mascotSVG('kiki')}</div>
+        </div>
         <h1 class="brand-title">Sahabat Belajar</h1>
-        <p class="brand-sub">Pilih profil belajarmu hari ini! Bebas iklan & aman untuk anak.</p>
+        <p class="brand-sub"><span class="brand-pill">🌈 Pilih profil belajarmu hari ini! Bebas iklan & aman untuk anak.</span></p>
         <div class="profile-grid">
           ${appState.profiles.map((p) => `
-            <button class="profile-card" data-pick-profile="${p.id}" type="button">
-              <div class="mascot-stage">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
+            <button class="profile-card" data-pick-profile="${p.id}" data-avatar="${p.avatar}" type="button">
+              <div class="profile-avatar-ring">
+                <div class="mascot-stage">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
+              </div>
               <h2 class="profile-name">${escapeHtml(p.name)}</h2>
               <span class="tier-badge">${TIERS.find((t) => t.id === p.tier)?.emoji || '🌟'} ${TIERS.find((t) => t.id === p.tier)?.label || p.tier}</span>
-              <span style="font-weight:800;color:#D97706;">⭐ ${totalStarsFor(p)} bintang</span>
+              <span class="profile-star-pill">⭐ ${totalStarsFor(p)} bintang</span>
             </button>
           `).join('')}
           <button class="profile-card add-card" id="btn-add-profile" type="button">
-            <div style="font-size:3rem;">➕</div>
-            <span style="font-family:var(--font-display);font-weight:700;font-size:1.15rem;">Tambah Anak</span>
+            <div class="add-plus-circle">➕</div>
+            <span class="add-card-label">Tambah Anak</span>
+            <span class="add-card-sub">Buat profil baru</span>
           </button>
         </div>
       </main>`;
@@ -1028,19 +1107,27 @@
         </div>
         <div class="topbar-right">
           <span id="time-remaining-pill" class="time-pill ${rem <= 300 ? 'warning' : ''}">⏳ ${formatMMSS(rem)}</span>
-          <span class="time-pill">⭐ ${totalStarsFor(p)}</span>
+          <span class="time-pill star-pill">⭐ ${totalStarsFor(p)}</span>
           <button class="icon-btn" id="btn-parent" type="button" title="Menu Orang Tua">🔒 Orang Tua</button>
         </div>
       </header>
       ${renderBanners(p)}
       <section class="hero-greeting">
-        <div class="mascot-stage" id="hero-mascot">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
+        <svg class="hero-deco" viewBox="0 0 220 120" aria-hidden="true" fill="none">
+          <circle cx="182" cy="24" r="34" fill="#FDE047" opacity="0.28"/>
+          <path d="M110 88h82c10 0 18-7 18-16s-7-15-16-16c-3-7-10-12-19-12-10 0-18 6-22 14-3-2-7-3-11-3-8 0-15 5-17 12-7 1-13 7-13 14 0 4 1 7-2 7z" fill="#FFFFFF" opacity="0.72"/>
+          <path d="M150 20l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4z" fill="#F59E0B" opacity="0.6"/>
+          <path d="M204 54l1.6 4.8 4.8 1.6-4.8 1.6-1.6 4.8-1.6-4.8-4.8-1.6 4.8-1.6z" fill="#EC4899" opacity="0.5"/>
+        </svg>
+        <div class="hero-mascot-pedestal">
+          <div class="mascot-stage" id="hero-mascot">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
+        </div>
         <div class="bubble-content">
           <div class="bubble-tag">${tierInfo?.emoji || '🌟'} ${tierInfo?.label || ''} (${tierInfo?.age || ''})</div>
           <h1 class="hero-title">Halo, ${escapeHtml(p.name)}! Mau main apa hari ini?</h1>
           <p class="hero-subtitle">Rekomendasi seru: <strong>${recommendedLesson.title}</strong> (${SUBJECTS[recommendedLesson.subject].short})</p>
           <div class="hero-actions">
-            <button class="big-btn yellow" id="btn-start-recommended" type="button">▶️ Mulai Belajar</button>
+            <button class="big-btn yellow cta-pulse" id="btn-start-recommended" type="button">▶️ Mulai Belajar</button>
           </div>
         </div>
       </section>
@@ -1051,13 +1138,17 @@
           const pct = subjectLessons.length ? Math.round((done / subjectLessons.length) * 100) : 0;
           return `
             <button class="subject-card" data-subject="${s.id}" type="button">
+              ${subjectDecoSVG(s.id)}
               <div class="mascot-stage small">${mascotSVG(s.mascot, { accessory: p.avatar === s.mascot ? p.equippedAccessory : '' })}</div>
               <div class="subject-card-body">
-                <h2 class="subject-title" style="color:${s.dark}">${s.name}</h2>
+                <div class="subject-title-row">
+                  <h2 class="subject-title" style="color:${s.dark}">${s.name}</h2>
+                  <span class="subject-pct-pill">${pct}%</span>
+                </div>
                 <p class="subject-desc">${s.desc}</p>
                 <div class="subject-meta">
                   <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${s.color}"></div></div>
-                  <span>⭐ ${totalStarsFor(p, s.id)}</span>
+                  <span class="subject-star-pill">⭐ ${totalStarsFor(p, s.id)}</span>
                 </div>
               </div>
             </button>`;
@@ -1070,6 +1161,8 @@
     const tier = ui.selectedTier || p.tier;
     const list = LESSONS.filter((l) => l.subject === subj.id && l.tier === tier);
     const fallbackList = list.length > 0 ? list : LESSONS.filter((l) => l.subject === subj.id);
+    const firstIncompleteIdx = fallbackList.findIndex((l) => (p.starsByLesson[l.id] || 0) === 0);
+    const offsets = ['offset-left', 'offset-center', 'offset-right', 'offset-center'];
 
     return `
       <header class="topbar">
@@ -1078,39 +1171,49 @@
         </div>
         <div class="topbar-right">
           <span id="time-remaining-pill" class="time-pill">⏳ ${formatMMSS(remainingSeconds(p))}</span>
-          <span class="time-pill">⭐ ${totalStarsFor(p, subj.id)}</span>
+          <span class="time-pill star-pill">⭐ ${totalStarsFor(p, subj.id)}</span>
         </div>
       </header>
       ${renderBanners(p)}
-      <section class="path-header" style="border-color:${subj.color}66;">
+      <section class="path-header" data-subject="${subj.id}">
+        ${subjectDecoSVG(subj.id)}
         <div class="mascot-stage small">${mascotSVG(subj.mascot)}</div>
-        <div>
+        <div class="path-header-bubble">
           <h1 class="hero-title" style="color:${subj.dark};margin-bottom:2px;">${subj.name}</h1>
           <p class="hero-subtitle" style="margin:0;">${subj.greeting}</p>
         </div>
       </section>
-      <div class="tier-tabs" role="tablist">
+      <div class="tier-tabs" data-subject="${subj.id}" role="tablist">
         ${TIERS.map((t) => `
           <button class="tier-tab ${tier === t.id ? 'active' : ''}" data-tier-tab="${t.id}" type="button">
             ${t.emoji} ${t.label}
           </button>`).join('')}
       </div>
-      ${list.length === 0 ? `<p style="font-weight:700;color:var(--text-muted);margin:0 0 12px;">Menampilkan semua aktivitas ${subj.name} yang tersedia untuk jenjang ini:</p>` : ''}
-      <section class="path-list">
+      ${list.length === 0 ? `<p class="path-fallback-note">Menampilkan semua aktivitas ${subj.name} yang tersedia untuk jenjang ini:</p>` : ''}
+      <section class="path-list" data-subject="${subj.id}">
         ${fallbackList.map((l, idx) => {
           const stars = p.starsByLesson[l.id] || 0;
+          const isDone = stars > 0;
+          const isNext = idx === firstIncompleteIdx;
+          const stateClass = isDone ? 'is-done' : (isNext ? 'is-next' : 'is-upcoming');
+          const offsetClass = offsets[idx % offsets.length];
+          const hasNext = idx < fallbackList.length - 1;
           return `
-            <button class="lesson-stone" data-start-lesson="${l.id}" type="button">
-              <div class="lesson-stone-top">
-                <span class="lesson-num" style="background:${subj.color}">${idx + 1}</span>
-                <span class="engine-chip">${ENGINE_LABELS[l.engine] || l.engine}</span>
-              </div>
-              <h2 class="lesson-title">${l.title}</h2>
-              <p class="lesson-desc">${l.desc}</p>
-              <div class="stars-row" aria-label="${stars} dari 3 bintang">
-                ${[1, 2, 3].map((n) => `<span style="opacity:${n <= stars ? 1 : 0.25}">⭐</span>`).join('')}
-              </div>
-            </button>`;
+            <div class="path-step ${offsetClass}">
+              ${hasNext ? `<svg class="path-connector" viewBox="0 0 80 48" aria-hidden="true" fill="none"><path d="M40 0 C40 24, ${idx % 2 === 0 ? '62' : '18'} 24, ${idx % 2 === 0 ? '62' : '18'} 48" stroke="${subj.color}" stroke-width="5" stroke-dasharray="8 8" stroke-linecap="round" opacity="0.45"/></svg>` : ''}
+              <button class="lesson-stone ${stateClass}" data-start-lesson="${l.id}" type="button">
+                ${isDone ? '<span class="stone-ribbon done">✓</span>' : (isNext ? '<span class="stone-ribbon next">Yuk Mulai!</span>' : '')}
+                <div class="lesson-stone-top">
+                  <span class="lesson-num" style="background:${isDone ? 'linear-gradient(180deg, #34D399, #059669)' : subj.color}">${idx + 1}</span>
+                  <span class="engine-chip">${ENGINE_LABELS[l.engine] || l.engine}</span>
+                </div>
+                <h2 class="lesson-title">${l.title}</h2>
+                <p class="lesson-desc">${l.desc}</p>
+                <div class="stars-row" aria-label="${stars} dari 3 bintang">
+                  ${[1, 2, 3].map((n) => `<span class="stone-star ${n <= stars ? 'lit' : 'dim'}">⭐</span>`).join('')}
+                </div>
+              </button>
+            </div>`;
         }).join('')}
       </section>`;
   }
@@ -1123,17 +1226,21 @@
       return `
         <header class="topbar">
           <button class="icon-btn" id="btn-back-path" type="button">⬅️ Peta Level</button>
-          <span class="time-pill">⭐ ${totalStarsFor(p)}</span>
+          <span class="time-pill star-pill">⭐ ${totalStarsFor(p)}</span>
         </header>
-        <section class="player-card celebration-view">
-          <div class="mascot-stage large">${mascotSVG(subj.mascot, { accessory: p.equippedAccessory })}</div>
-          <h1 class="hero-title">Yeay, Kamu Hebat! 🎉</h1>
+        <section class="player-card celebration-view" data-subject="${lesson.subject}">
+          <div class="celebration-ribbon">🎊 LEVEL SELESAI! 🎊</div>
+          <div class="celebration-stage">
+            <div class="sunburst-rays" aria-hidden="true"></div>
+            <div class="mascot-stage large">${mascotSVG(subj.mascot, { accessory: p.equippedAccessory })}</div>
+          </div>
+          <h1 class="hero-title celebration-title">Yeay, Kamu Hebat! 🎉</h1>
           <div class="big-stars">
             ${[1, 2, 3].map((n, i) => `<span style="animation-delay:${i * 0.14}s;opacity:${n <= ui.lastEarnedStars ? 1 : 0.25};">⭐</span>`).join('')}
           </div>
           ${ui.lastRewardSticker ? `
             <div class="reward-sticker-box">
-              <span style="font-size:3rem;">${ui.lastRewardSticker.emoji}</span>
+              <span class="reward-emoji">${ui.lastRewardSticker.emoji}</span>
               <strong>Hadiah: ${ui.lastRewardSticker.name}</strong>
             </div>` : ''}
           <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
@@ -1235,7 +1342,7 @@
             const matched = ui.memoryMatched.includes(card.pairId);
             return `
               <button class="memory-card ${flipped ? 'flipped' : ''} ${matched ? 'matched' : ''}" data-mem-idx="${ci}" type="button">
-                ${flipped ? `<span class="${card.isRtl ? 'arabic' : ''}" ${card.isRtl ? 'dir="rtl"' : ''} style="font-size:${card.isRtl ? '2.8rem' : '1.5rem'};">${card.text}</span>` : '<span style="font-size:2rem;">❓</span>'}
+                ${flipped ? `<span class="${card.isRtl ? 'arabic' : ''}" ${card.isRtl ? 'dir="rtl"' : ''} style="font-size:${card.isRtl ? '2.8rem' : '1.5rem'};">${card.text}</span>` : '<span class="memory-back-star">✨</span>'}
               </button>`;
           }).join('')}
         </div>`;
@@ -1247,12 +1354,12 @@
           <button class="icon-btn" id="btn-back-path" type="button">🏠</button>
           <button class="icon-btn accent-yellow" id="btn-repeat-audio" type="button">🔊 Ulangi Audio</button>
         </div>
-        <div class="topbar-right" style="flex:1;max-width:260px;">
-          <div class="progress-track" style="height:14px;"><div class="progress-fill" style="width:${pct}%;background:${subj.color}"></div></div>
-          <span style="font-weight:800;font-size:0.9rem;">${ui.itemIndex + 1}/${lesson.items.length}</span>
+        <div class="topbar-right player-progress-wrap">
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${subj.color}"></div></div>
+          <span class="time-pill step-pill">${ui.itemIndex + 1}/${lesson.items.length}</span>
         </div>
       </header>
-      <section class="player-card">
+      <section class="player-card" data-subject="${lesson.subject}">
         ${bodyHTML}
       </section>`;
   }
@@ -1263,29 +1370,44 @@
     return `
       <header class="topbar">
         <button class="icon-btn" id="btn-go-home" type="button">⬅️ Beranda</button>
-        <span class="time-pill">🎁 ${p.unlockedStickers.length}/${STICKERS.length} Koleksi</span>
+        <span class="time-pill star-pill">🎁 ${p.unlockedStickers.length}/${STICKERS.length} Koleksi</span>
       </header>
       <section class="playroom-grid">
-        <div class="panel-card" style="text-align:center;">
-          <h1 class="section-heading" style="justify-content:center;">🏡 Rumah Karakter</h1>
-          <div class="mascot-stage large" style="margin:8px auto;">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
-          <p style="font-weight:700;color:var(--text-muted);margin:8px 0 14px;">Pilih teman pemandu favoritmu:</p>
-          <div class="pill-group" style="justify-content:center;">
-            ${['kiki', 'riri', 'bobo', 'ollie'].map((m) => `
-              <button class="choice-pill ${p.avatar === m ? 'active' : ''}" data-pick-avatar="${m}" type="button">${SUBJECTS[Object.keys(SUBJECTS).find((k) => SUBJECTS[k].mascot === m)].mascotName.split(' ')[0]}</button>
-            `).join('')}
+        <div class="panel-card playroom-house">
+          <div class="playroom-wall">
+            <h1 class="section-heading" style="justify-content:center;position:relative;z-index:2;">🏡 Rumah Karakter</h1>
+            <svg class="playroom-window" viewBox="0 0 120 110" aria-hidden="true" fill="none">
+              <path d="M12 100 V54 A48 48 0 0 1 108 54 V100 Z" fill="#BAE6FD" stroke="#F59E0B" stroke-width="6"/>
+              <circle cx="78" cy="40" r="14" fill="#FDE047"/>
+              <ellipse cx="42" cy="64" rx="22" ry="11" fill="#FFFFFF" opacity="0.92"/>
+              <circle cx="34" cy="56" r="9" fill="#FFFFFF" opacity="0.92"/>
+              <line x1="60" y1="6" x2="60" y2="100" stroke="#F59E0B" stroke-width="4"/>
+              <line x1="12" y1="62" x2="108" y2="62" stroke="#F59E0B" stroke-width="4"/>
+            </svg>
+            <div class="playroom-floor-stage">
+              <div class="playroom-rug" aria-hidden="true"></div>
+              <div class="mascot-stage large playroom-mascot">${mascotSVG(p.avatar, { accessory: p.equippedAccessory })}</div>
+            </div>
           </div>
-          ${p.equippedAccessory ? `<button class="big-btn soft" id="btn-remove-acc" style="margin-top:14px;" type="button">Lepas Aksesori</button>` : ''}
-          <div style="margin-top:16px;">
-            <div style="font-weight:800;font-size:0.9rem;color:var(--text-muted);">✨ Papan Stiker Favorit (${pinnedObjs.length}/6)</div>
-            <div class="sticker-showcase">
-              ${pinnedObjs.length === 0
-                ? `<span style="font-size:0.86rem;font-weight:700;color:var(--text-muted);">Ketuk stiker di kanan untuk menempelkannya di sini!</span>`
-                : pinnedObjs.map((st) => `<button class="showcase-badge" data-unpin-sticker="${st.id}" type="button" title="Ketuk untuk melepas ${escapeHtml(st.name)}">${st.emoji}</button>`).join('')}
+          <div class="playroom-controls">
+            <p style="font-weight:700;color:var(--text-muted);margin:0 0 10px;">Pilih teman pemandu favoritmu:</p>
+            <div class="pill-group" style="justify-content:center;">
+              ${['kiki', 'riri', 'bobo', 'ollie'].map((m) => `
+                <button class="choice-pill ${p.avatar === m ? 'active' : ''}" data-pick-avatar="${m}" type="button">${SUBJECTS[Object.keys(SUBJECTS).find((k) => SUBJECTS[k].mascot === m)].mascotName.split(' ')[0]}</button>
+              `).join('')}
+            </div>
+            ${p.equippedAccessory ? `<button class="big-btn soft" id="btn-remove-acc" style="margin-top:12px;" type="button">Lepas Aksesori</button>` : ''}
+            <div style="margin-top:16px;">
+              <div class="corkboard-label">📌 Papan Stiker Favorit (${pinnedObjs.length}/6)</div>
+              <div class="sticker-showcase">
+                ${pinnedObjs.length === 0
+                  ? `<span style="font-size:0.86rem;font-weight:700;color:#78350F;">Ketuk stiker di kanan untuk menempelkannya di sini!</span>`
+                  : pinnedObjs.map((st) => `<button class="showcase-badge" data-unpin-sticker="${st.id}" type="button" title="Ketuk untuk melepas ${escapeHtml(st.name)}">${st.emoji}</button>`).join('')}
+              </div>
             </div>
           </div>
         </div>
-        <div class="panel-card">
+        <div class="panel-card sticker-book-panel">
           <h2 class="section-heading">⭐ Koleksi Stiker & Aksesori</h2>
           <p style="margin:0;color:var(--text-muted);font-weight:600;font-size:0.92rem;">Selesaikan aktivitas belajar untuk membuka semua stiker! Ketuk aksesori (👑 🎩 🕶️ 🎀) untuk memakainya, atau ketuk stiker lain untuk menempelkannya di papan favorit.</p>
           <div class="sticker-board">
@@ -1307,17 +1429,25 @@
   function renderSleepScreen(p) {
     return `
       <main class="sleep-screen">
-        <div class="sleep-stars-bg">✦ ★ ✦ ☾ ✦ ★ ✦</div>
+        <div class="sleep-stars-bg" aria-hidden="true">
+          <svg viewBox="0 0 260 60" width="220" height="52" fill="none">
+            <path d="M34 18l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FEF08A"/>
+            <circle cx="80" cy="36" r="4" fill="#93C5FD"/>
+            <path d="M134 10a20 20 0 1 0 14 34A16 16 0 1 1 134 10z" fill="#FDE047"/>
+            <circle cx="182" cy="24" r="3.5" fill="#E0F2FE"/>
+            <path d="M224 22l2.2 6.2 6.2 2.2-6.2 2.2-2.2 6.2-2.2-6.2-6.2-2.2 6.2-2.2z" fill="#FDE047"/>
+          </svg>
+        </div>
         <div class="mascot-stage large">${mascotSVG(p.avatar, { sleepy: true, accessory: p.equippedAccessory })}</div>
-        <h1 class="brand-title" style="color:#F8FAFC;margin:0;">Waktunya Istirahat!</h1>
-        <p style="font-size:1.15rem;max-width:460px;color:#CBD5E1;font-weight:600;margin:0;">
+        <h1 class="brand-title sleep-title">Waktunya Istirahat!</h1>
+        <p style="font-size:1.15rem;max-width:460px;color:#CBD5E1;font-weight:600;margin:0;position:relative;z-index:2;">
           Wah, hebat sekali hari ini, ${escapeHtml(p.name)}! ${SUBJECTS[Object.keys(SUBJECTS).find((k) => SUBJECTS[k].mascot === p.avatar)].mascotName} mau tidur dulu ya. Kita main lagi besok!
         </p>
         <div class="sleep-card">
           <div style="font-size:2.4rem;margin-bottom:6px;">⭐ ${p.starsToday || 0} Bintang Hari Ini</div>
           <div style="color:#CBD5E1;font-weight:700;">Total waktu belajar: ${Math.floor(p.screenTime.usedSecondsToday / 60)} menit</div>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2;">
           <button class="big-btn soft" id="btn-sleep-parent-gate" type="button">🔒 Tambah Waktu (Orang Tua)</button>
         </div>
       </main>`;
@@ -1339,11 +1469,11 @@
       <h1 class="hero-title" style="margin-bottom:14px;">👪 Dashboard Orang Tua — ${escapeHtml(p.name)}</h1>
       <section class="parent-grid">
         <!-- Ringkasan Progres & Laporan Mingguan -->
-        <div class="panel-card">
+        <div class="panel-card parent-card">
           <h2 class="section-heading">📊 Ringkasan & Laporan Mingguan</h2>
           <div class="stat-grid">
             ${Object.values(SUBJECTS).map((s) => `
-              <div class="stat-box">
+              <div class="stat-box" data-subject="${s.id}">
                 <div style="font-size:0.85rem;font-weight:800;color:${s.dark}">${s.short}</div>
                 <div class="stat-val">⭐ ${totalStarsFor(p, s.id)}</div>
               </div>`).join('')}
@@ -1577,7 +1707,7 @@
     if (heroMascot && p) {
       heroMascot.onclick = () => { SFX.tap(); speakText(`Halo ${p.name}! Ayo kita belajar bersama hari ini!`); };
     }
-    document.querySelectorAll('[data-subject]').forEach((el) => {
+    document.querySelectorAll('.subject-card[data-subject]').forEach((el) => {
       el.onclick = () => {
         SFX.tap();
         ui.selectedSubject = el.dataset.subject;
@@ -2112,7 +2242,9 @@
   function render() {
     const root = document.getElementById('app');
     const p = getActiveProfile();
-    root.classList.toggle('is-sleep', ui.screen === 'sleep');
+    const isSleep = ui.screen === 'sleep';
+    root.classList.toggle('is-sleep', isSleep);
+    document.body.classList.toggle('is-sleep', isSleep);
 
     if (!p || ui.screen === 'profile-select') {
       root.innerHTML = renderProfileSelect();
