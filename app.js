@@ -15,7 +15,7 @@
 
   const TIERS = [
     { id: 'preschool', label: 'Preschool', age: '3–4 thn', emoji: '🧸' },
-    { id: 'tk', label: 'TK', age: '5–6 thn', emoji: '🌈' },
+    { id: 'tk', label: 'TK', age: '5–6 thn', emoji: '🌼' },
     { id: 'sd_bawah', label: 'SD Bawah', age: 'Kelas 1–3', emoji: '🚀' },
     { id: 'sd_atas', label: 'SD Atas', age: 'Kelas 4–6', emoji: '🏆' }
   ];
@@ -81,7 +81,7 @@
   const STICKERS = [
     { id: 'star-gold', name: 'Bintang Emas', emoji: '⭐', kind: 'sticker' },
     { id: 'crescent', name: 'Bulan Sabit', emoji: '🌙', kind: 'sticker' },
-    { id: 'rainbow', name: 'Pelangi Ceria', emoji: '🌈', kind: 'sticker' },
+    { id: 'flower', name: 'Bunga Ceria', emoji: '🌻', kind: 'sticker' },
     { id: 'strawberry', name: 'Stroberi Manis', emoji: '🍓', kind: 'sticker' },
     { id: 'rocket', name: 'Roket Mini', emoji: '🚀', kind: 'sticker' },
     { id: 'trophy', name: 'Piala Hebat', emoji: '🏆', kind: 'sticker' },
@@ -255,8 +255,8 @@
       starsByLesson: {},
       starsToday: 0,
       lastStarDate: todayStr(),
-      unlockedStickers: ['star-gold', 'rainbow'],
-      pinnedStickers: ['star-gold', 'rainbow'],
+      unlockedStickers: ['star-gold', 'flower'],
+      pinnedStickers: ['star-gold', 'flower'],
       equippedAccessory: '',
       streakDays: 1,
       dailyHistory: {
@@ -272,7 +272,8 @@
         iqroLockNaturalSpeed: true,
         useLocalIqroAudio: false
       },
-      musicEnabled: false,
+      musicEnabled: true,
+      musicVolume: 0.25,
       sfxEnabled: true,
       screenTime: {
         dailyLimitMinutes: tier === 'preschool' || tier === 'tk' ? 30 : 45,
@@ -303,8 +304,16 @@
         stars: profile.starsToday || 0
       };
     }
+    if (Array.isArray(profile.unlockedStickers)) {
+      profile.unlockedStickers = Array.from(new Set(profile.unlockedStickers.map((id) => (id === 'rainbow' ? 'flower' : id))));
+    }
     if (!Array.isArray(profile.pinnedStickers)) {
       profile.pinnedStickers = (profile.unlockedStickers || []).slice(0, 4);
+    } else {
+      profile.pinnedStickers = Array.from(new Set(profile.pinnedStickers.map((id) => (id === 'rainbow' ? 'flower' : id))));
+    }
+    if (typeof profile.musicVolume !== 'number') {
+      profile.musicVolume = 0.25;
     }
     if (!Array.isArray(profile.reminders)) {
       profile.reminders = [];
@@ -494,6 +503,120 @@
     }
   };
 
+  /* Gentle zero-dependency Music Box / Kalimba BGM (C major pentatonic) */
+  const BGM = {
+    timer: null,
+    step: 0,
+    ducked: false,
+    masterGain: null,
+    // Soft cheerful lullaby-style notes (Hz); 0 = rest
+    melody: [
+      523.25, 0, 659.25, 0, 783.99, 0, 659.25, 0,
+      587.33, 0, 659.25, 523.25, 440.00, 0, 0, 0,
+      392.00, 0, 440.00, 0, 523.25, 0, 659.25, 0,
+      783.99, 0, 659.25, 0, 587.33, 0, 0, 0,
+      523.25, 0, 587.33, 659.25, 783.99, 0, 880.00, 0,
+      783.99, 0, 659.25, 0, 523.25, 0, 0, 0,
+      440.00, 0, 523.25, 0, 659.25, 587.33, 523.25, 0,
+      392.00, 0, 0, 0, 523.25, 0, 0, 0
+    ],
+    bass: [
+      261.63, 0, 0, 0, 0, 0, 0, 0,
+      293.66, 0, 0, 0, 220.00, 0, 0, 0,
+      196.00, 0, 0, 0, 261.63, 0, 0, 0,
+      196.00, 0, 0, 0, 293.66, 0, 0, 0
+    ],
+    targetGain() {
+      const p = getActiveProfile();
+      const base = (p && typeof p.musicVolume === 'number') ? p.musicVolume : 0.25;
+      const vol = Math.max(0.02, Math.min(0.6, base)) * 0.22;
+      return this.ducked ? vol * 0.22 : vol;
+    },
+    ensureGain(ctx) {
+      if (!this.masterGain) {
+        this.masterGain = ctx.createGain();
+        this.masterGain.gain.setValueAtTime(this.targetGain(), ctx.currentTime);
+        this.masterGain.connect(ctx.destination);
+      }
+      return this.masterGain;
+    },
+    syncVolume() {
+      if (!audioCtx || !this.masterGain) return;
+      try {
+        this.masterGain.gain.setTargetAtTime(this.targetGain(), audioCtx.currentTime, 0.12);
+      } catch (e) { /* ignore */ }
+    },
+    setDucked(isDucked) {
+      this.ducked = Boolean(isDucked);
+      this.syncVolume();
+    },
+    playNote(ctx, freq, dur, wave, amp) {
+      if (!freq) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.ensureGain(ctx));
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    },
+    shouldPlay() {
+      const p = getActiveProfile();
+      if (!p || !p.musicEnabled) return false;
+      if (document.hidden) return false;
+      if (ui.screen === 'sleep') return false;
+      return true;
+    },
+    sync() {
+      if (this.shouldPlay()) {
+        this.start();
+      } else {
+        this.stop();
+      }
+    },
+    start() {
+      if (this.timer) {
+        this.syncVolume();
+        return;
+      }
+      const ctx = getAudioCtx();
+      if (!ctx || ctx.state === 'suspended') return;
+      this.syncVolume();
+      this.timer = setInterval(() => {
+        if (!this.shouldPlay()) {
+          this.stop();
+          return;
+        }
+        const mFreq = this.melody[this.step % this.melody.length];
+        const bFreq = this.bass[this.step % this.bass.length];
+        if (mFreq) this.playNote(ctx, mFreq, 0.52, 'sine', 0.55);
+        if (bFreq) this.playNote(ctx, bFreq, 1.15, 'triangle', 0.28);
+        this.step = (this.step + 1) % this.melody.length;
+      }, 310);
+    },
+    stop() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+    }
+  };
+  // Unlock Web Audio BGM automatically on first user gesture
+  ['pointerdown', 'keydown'].forEach((ev) => {
+    document.addEventListener(ev, () => {
+      if (BGM.shouldPlay()) {
+        getAudioCtx();
+        BGM.start();
+      }
+    }, { passive: true });
+  });
+  document.addEventListener('visibilitychange', () => { BGM.sync(); });
+
   let cachedVoices = [];
   function refreshVoices() {
     if (!('speechSynthesis' in window)) return [];
@@ -563,6 +686,7 @@
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     }
+    BGM.setDucked(false);
   }
 
   function playLocalMp3(src, rate, volume, onEnd, onFail) {
@@ -571,9 +695,15 @@
     a.playbackRate = rate;
     a.volume = volume;
     activeAudioEl = a;
-    if (onEnd) a.addEventListener('ended', onEnd, { once: true });
+    BGM.setDucked(true);
+    a.addEventListener('ended', () => {
+      if (activeAudioEl === a) activeAudioEl = null;
+      BGM.setDucked(false);
+      if (onEnd) onEnd();
+    }, { once: true });
     a.play().catch(() => {
       activeAudioEl = null;
+      BGM.setDucked(false);
       if (onFail) onFail();
     });
   }
@@ -632,9 +762,12 @@
         utter.lang = v.lang || utter.lang;
       }
       if (onBoundary) utter.onboundary = onBoundary;
-      if (onEnd) utter.onend = onEnd;
+      BGM.setDucked(true);
+      utter.onend = () => { BGM.setDucked(false); if (onEnd) onEnd(); };
+      utter.onerror = () => { BGM.setDucked(false); };
       window.speechSynthesis.speak(utter);
     } catch (e) {
+      BGM.setDucked(false);
       if (onEnd) onEnd();
     }
   }
@@ -1057,20 +1190,23 @@
       <main class="profile-screen">
         <div class="welcome-arch">
           <svg class="welcome-rainbow" viewBox="0 0 360 175" aria-hidden="true" fill="none">
-            <path d="M35 155 A145 145 0 0 1 325 155" stroke="#FB7185" stroke-width="18" stroke-linecap="round" opacity="0.72"/>
-            <path d="M55 155 A125 125 0 0 1 305 155" stroke="#FBBF24" stroke-width="18" stroke-linecap="round" opacity="0.78"/>
-            <path d="M75 155 A105 105 0 0 1 285 155" stroke="#34D399" stroke-width="18" stroke-linecap="round" opacity="0.78"/>
-            <path d="M95 155 A85 85 0 0 1 265 155" stroke="#60A5FA" stroke-width="18" stroke-linecap="round" opacity="0.75"/>
-            <path d="M115 155 A65 65 0 0 1 245 155" stroke="#A78BFA" stroke-width="18" stroke-linecap="round" opacity="0.72"/>
+            <!-- Warm golden sun glow behind mascot -->
+            <circle cx="180" cy="118" r="88" fill="#FEF08A" opacity="0.55"/>
+            <circle cx="180" cy="118" r="64" fill="#FDE047" opacity="0.5"/>
+            <!-- Soft green hills & sky rays -->
+            <path d="M180 18v18M120 34l9 15M240 34l-9 15M72 72l15 9M288 72l-15 9" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+            <path d="M22 162 Q105 112 180 132 Q255 112 338 162 Z" fill="#A7F3D0" opacity="0.65"/>
             <g transform="translate(8 118)"><ellipse cx="38" cy="28" rx="34" ry="18" fill="#FFFFFF"/><circle cx="26" cy="18" r="16" fill="#FFFFFF"/><circle cx="48" cy="15" r="18" fill="#FFFFFF"/></g>
             <g transform="translate(268 118)"><ellipse cx="38" cy="28" rx="34" ry="18" fill="#FFFFFF"/><circle cx="28" cy="16" r="17" fill="#FFFFFF"/><circle cx="50" cy="18" r="15" fill="#FFFFFF"/></g>
             <path d="M46 52l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FACC15"/>
-            <path d="M312 46l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#F472B6"/>
+            <path d="M312 46l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#34D399"/>
+            <path d="M98 62l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="#60A5FA"/>
+            <path d="M262 66l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="#F59E0B"/>
           </svg>
           <div class="mascot-stage large welcome-mascot">${mascotSVG('kiki')}</div>
         </div>
         <h1 class="brand-title">Sahabat Belajar</h1>
-        <p class="brand-sub"><span class="brand-pill">🌈 Pilih profil belajarmu hari ini! Bebas iklan & aman untuk anak.</span></p>
+        <p class="brand-sub"><span class="brand-pill">✨ Pilih profil belajarmu hari ini! Bebas iklan & aman untuk anak.</span></p>
         <div class="profile-grid">
           ${appState.profiles.map((p) => `
             <button class="profile-card" data-pick-profile="${p.id}" data-avatar="${p.avatar}" type="button">
@@ -1108,6 +1244,7 @@
         <div class="topbar-right">
           <span id="time-remaining-pill" class="time-pill ${rem <= 300 ? 'warning' : ''}">⏳ ${formatMMSS(rem)}</span>
           <span class="time-pill star-pill">⭐ ${totalStarsFor(p)}</span>
+          <button class="icon-btn" id="btn-quick-bgm" type="button" title="${p.musicEnabled ? 'Matikan Musik Latar' : 'Nyalakan Musik Latar'}">${p.musicEnabled ? '🎵' : '🔇'}</button>
           <button class="icon-btn" id="btn-parent" type="button" title="Menu Orang Tua">🔒 Orang Tua</button>
         </div>
       </header>
@@ -1572,6 +1709,14 @@
             <button class="switch ${p.sfxEnabled ? 'on' : ''}" id="toggle-sfx" type="button" aria-label="Toggle SFX"></button>
           </div>
           <div class="toggle-row">
+            <span>Musik Latar Lembut (BGM)</span>
+            <button class="switch ${p.musicEnabled ? 'on' : ''}" id="toggle-bgm" type="button" aria-label="Toggle BGM"></button>
+          </div>
+          <div class="form-row" style="margin-top:6px;">
+            <label for="pd-bgm-vol">Volume Musik Latar (${Math.round(((p.musicVolume ?? 0.25) / 0.6) * 100)}%)</label>
+            <input type="range" id="pd-bgm-vol" min="0.05" max="0.6" step="0.05" value="${p.musicVolume ?? 0.25}" style="width:100%;" />
+          </div>
+          <div class="toggle-row">
             <span>Kunci Kecepatan Alami Iqro (1.0×)</span>
             <button class="switch ${p.voiceOver.iqroLockNaturalSpeed ? 'on' : ''}" id="toggle-iqro-lock" type="button" aria-label="Toggle Iqro Natural Speed"></button>
           </div>
@@ -1985,6 +2130,29 @@
     if (tVo) tVo.onclick = () => { p.voiceOver.enabled = !p.voiceOver.enabled; saveState(); render(); };
     const tSfx = document.getElementById('toggle-sfx');
     if (tSfx) tSfx.onclick = () => { p.sfxEnabled = !p.sfxEnabled; saveState(); render(); };
+    const quickBgm = document.getElementById('btn-quick-bgm');
+    if (quickBgm) quickBgm.onclick = () => {
+      p.musicEnabled = !p.musicEnabled;
+      saveState();
+      BGM.sync();
+      showToast(p.musicEnabled ? '🎵 Musik latar dinyalakan' : '🔇 Musik latar dimatikan');
+      render();
+    };
+    const tBgm = document.getElementById('toggle-bgm');
+    if (tBgm) tBgm.onclick = () => {
+      p.musicEnabled = !p.musicEnabled;
+      saveState();
+      BGM.sync();
+      render();
+    };
+    const bgmVol = document.getElementById('pd-bgm-vol');
+    if (bgmVol) bgmVol.oninput = () => {
+      p.musicVolume = Number(bgmVol.value);
+      BGM.syncVolume();
+      const lbl = bgmVol.previousElementSibling;
+      if (lbl) lbl.textContent = `Volume Musik Latar (${Math.round((p.musicVolume / 0.6) * 100)}%)`;
+      saveState();
+    };
     const tIqroLock = document.getElementById('toggle-iqro-lock');
     if (tIqroLock) tIqroLock.onclick = () => { p.voiceOver.iqroLockNaturalSpeed = !p.voiceOver.iqroLockNaturalSpeed; saveState(); render(); };
     const tIqroMp3 = document.getElementById('toggle-iqro-mp3');
@@ -2262,6 +2430,7 @@
       root.innerHTML = renderParentDashboard(p);
     }
     bindEvents();
+    BGM.sync();
   }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
