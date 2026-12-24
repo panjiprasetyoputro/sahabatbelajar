@@ -225,8 +225,12 @@
       starsToday: 0,
       lastStarDate: todayStr(),
       unlockedStickers: ['star-gold', 'rainbow'],
+      pinnedStickers: ['star-gold', 'rainbow'],
       equippedAccessory: '',
       streakDays: 1,
+      dailyHistory: {
+        [todayStr()]: { seconds: 0, sessions: 0, stars: 0 }
+      },
       voiceOver: {
         enabled: true,
         voiceProfileName: 'Lembut & Ramah',
@@ -255,12 +259,58 @@
     };
   }
 
+  function ensureProfileExtras(profile) {
+    if (!profile) return;
+    if (!profile.dailyHistory || typeof profile.dailyHistory !== 'object') {
+      profile.dailyHistory = {};
+    }
+    const today = todayStr();
+    if (!profile.dailyHistory[today]) {
+      profile.dailyHistory[today] = {
+        seconds: (profile.screenTime && profile.screenTime.usedSecondsToday) || 0,
+        sessions: 0,
+        stars: profile.starsToday || 0
+      };
+    }
+    if (!Array.isArray(profile.pinnedStickers)) {
+      profile.pinnedStickers = (profile.unlockedStickers || []).slice(0, 4);
+    }
+    if (!Array.isArray(profile.reminders)) {
+      profile.reminders = [];
+    }
+  }
+
+  function getLast7DaysHistory(profile) {
+    ensureProfileExtras(profile);
+    const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const result = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const key = `${y}-${m}-${day}`;
+      const entry = profile.dailyHistory[key] || { seconds: 0, sessions: 0, stars: 0 };
+      result.push({
+        key,
+        label: i === 0 ? 'Hari' : dayNames[d.getDay()],
+        minutes: Math.round((entry.seconds || 0) / 60),
+        sessions: entry.sessions || 0,
+        stars: entry.stars || 0,
+        isToday: i === 0
+      });
+    }
+    return result;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          parsed.profiles.forEach(ensureProfileExtras);
           return parsed;
         }
       }
@@ -309,7 +359,11 @@
     memoryLocked: false,
     storyWordIdx: -1,
     traceColor: '#10B981',
-    traceHasInk: false
+    traceHasInk: false,
+    traceDistance: 0,
+    tracePraised: false,
+    lastActivityAt: Date.now(),
+    idleWarned: false
   };
 
   function getActiveProfile() {
@@ -641,16 +695,38 @@
     render();
   }
 
+  const markActive = () => {
+    ui.lastActivityAt = Date.now();
+    ui.idleWarned = false;
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => {
+    document.addEventListener(ev, markActive, { passive: true });
+  });
+
   setInterval(() => {
     const p = getActiveProfile();
     if (!p) return;
     ensureDailyReset(p);
+    ensureProfileExtras(p);
     checkReminders(p);
 
     if (document.hidden) return;
     if (ui.screen === 'sleep' || ui.screen === 'parent' || ui.screen === 'profile-select') return;
 
+    // Gentle idle detection: pause screen time counting after 3 minutes of inactivity
+    const idleMs = Date.now() - ui.lastActivityAt;
+    if (idleMs > 180000) {
+      if (!ui.idleWarned && ui.screen === 'player') {
+        ui.idleWarned = true;
+        showToast('😴 Aplikasi dijeda sebentar karena tidak ada sentuhan.');
+        speakText('Ayo kita lanjut bermain dan belajar lagi ya!');
+      }
+      return;
+    }
+
     p.screenTime.usedSecondsToday += 1;
+    const today = todayStr();
+    p.dailyHistory[today].seconds = Math.max(p.dailyHistory[today].seconds || 0, p.screenTime.usedSecondsToday);
     if (p.screenTime.usedSecondsToday % 5 === 0) saveState();
 
     // Eye break check (20-20-20)
@@ -804,6 +880,8 @@
     ui.dragPlaced = [];
     ui.storyWordIdx = -1;
     ui.traceHasInk = false;
+    ui.traceDistance = 0;
+    ui.tracePraised = false;
     if (engine === 'memory-match' && item?.pairs) {
       const deck = [];
       item.pairs.forEach((pair, idx) => {
@@ -858,6 +936,10 @@
       const prev = p.starsByLesson[lesson.id] || 0;
       if (stars > prev) p.starsByLesson[lesson.id] = stars;
       p.starsToday = (p.starsToday || 0) + stars;
+      ensureProfileExtras(p);
+      const today = todayStr();
+      p.dailyHistory[today].sessions = (p.dailyHistory[today].sessions || 0) + 1;
+      p.dailyHistory[today].stars = (p.dailyHistory[today].stars || 0) + stars;
       // unlock random sticker if any left
       const locked = STICKERS.filter((s) => !p.unlockedStickers.includes(s.id));
       if (locked.length > 0) {
@@ -1095,6 +1177,10 @@
     } else if (lesson.engine === 'tracing') {
       bodyHTML = `
         <p class="prompt-text">Tulis: ${item.label}</p>
+        <div class="tracing-meta">
+          <span class="tracing-hint-pill">${item.isRtl ? '← Mulai dari kanan' : 'Mulai dari kiri →'}</span>
+          <span class="tracing-status-pill ${ui.tracePraised ? 'done' : ''}" id="tracing-status-pill">${ui.tracePraised ? '⭐ Sudah rapi!' : 'Yuk tebalkan huruf'}</span>
+        </div>
         <div class="tracing-wrap">
           <div class="tracing-guide ${item.isRtl ? 'arabic' : ''}" ${item.isRtl ? 'dir="rtl"' : ''}>${item.char}</div>
           <canvas id="tracing-canvas" class="tracing-canvas"></canvas>
@@ -1172,6 +1258,8 @@
   }
 
   function renderPlayroom(p) {
+    ensureProfileExtras(p);
+    const pinnedObjs = (p.pinnedStickers || []).map((id) => STICKERS.find((s) => s.id === id)).filter(Boolean);
     return `
       <header class="topbar">
         <button class="icon-btn" id="btn-go-home" type="button">⬅️ Beranda</button>
@@ -1188,16 +1276,25 @@
             `).join('')}
           </div>
           ${p.equippedAccessory ? `<button class="big-btn soft" id="btn-remove-acc" style="margin-top:14px;" type="button">Lepas Aksesori</button>` : ''}
+          <div style="margin-top:16px;">
+            <div style="font-weight:800;font-size:0.9rem;color:var(--text-muted);">✨ Papan Stiker Favorit (${pinnedObjs.length}/6)</div>
+            <div class="sticker-showcase">
+              ${pinnedObjs.length === 0
+                ? `<span style="font-size:0.86rem;font-weight:700;color:var(--text-muted);">Ketuk stiker di kanan untuk menempelkannya di sini!</span>`
+                : pinnedObjs.map((st) => `<button class="showcase-badge" data-unpin-sticker="${st.id}" type="button" title="Ketuk untuk melepas ${escapeHtml(st.name)}">${st.emoji}</button>`).join('')}
+            </div>
+          </div>
         </div>
         <div class="panel-card">
           <h2 class="section-heading">⭐ Koleksi Stiker & Aksesori</h2>
-          <p style="margin:0;color:var(--text-muted);font-weight:600;font-size:0.92rem;">Selesaikan aktivitas belajar untuk membuka semua stiker! Ketuk aksesori (👑 🎩 🕶️ 🎀) untuk memakainya.</p>
+          <p style="margin:0;color:var(--text-muted);font-weight:600;font-size:0.92rem;">Selesaikan aktivitas belajar untuk membuka semua stiker! Ketuk aksesori (👑 🎩 🕶️ 🎀) untuk memakainya, atau ketuk stiker lain untuk menempelkannya di papan favorit.</p>
           <div class="sticker-board">
             ${STICKERS.map((s) => {
               const unlocked = p.unlockedStickers.includes(s.id);
               const equipped = p.equippedAccessory === s.id;
+              const pinned = (p.pinnedStickers || []).includes(s.id);
               return `
-                <button class="sticker-tile ${unlocked ? 'unlocked' : 'locked'} ${equipped ? 'equipped' : ''}" data-sticker-id="${s.id}" ${unlocked ? '' : 'disabled'} type="button">
+                <button class="sticker-tile ${unlocked ? 'unlocked' : 'locked'} ${equipped || pinned ? 'equipped' : ''}" data-sticker-id="${s.id}" ${unlocked ? '' : 'disabled'} type="button">
                   <span class="sticker-emoji">${s.emoji}</span>
                   <span>${s.name}</span>
                 </button>`;
@@ -1227,8 +1324,13 @@
   }
 
   function renderParentDashboard(p) {
+    ensureProfileExtras(p);
     const usedMin = Math.floor(p.screenTime.usedSecondsToday / 60);
     const totalLimit = p.screenTime.dailyLimitMinutes + p.screenTime.bonusMinutesToday;
+    const week = getLast7DaysHistory(p);
+    const maxMin = Math.max(15, ...week.map((d) => d.minutes));
+    const weekSessions = week.reduce((acc, d) => acc + d.sessions, 0);
+    const weekMinutes = week.reduce((acc, d) => acc + d.minutes, 0);
     return `
       <header class="topbar">
         <button class="icon-btn" id="btn-go-home" type="button">⬅️ Kembali ke Area Anak</button>
@@ -1236,9 +1338,9 @@
       </header>
       <h1 class="hero-title" style="margin-bottom:14px;">👪 Dashboard Orang Tua — ${escapeHtml(p.name)}</h1>
       <section class="parent-grid">
-        <!-- Ringkasan Progres -->
+        <!-- Ringkasan Progres & Laporan Mingguan -->
         <div class="panel-card">
-          <h2 class="section-heading">📊 Ringkasan Progres</h2>
+          <h2 class="section-heading">📊 Ringkasan & Laporan Mingguan</h2>
           <div class="stat-grid">
             ${Object.values(SUBJECTS).map((s) => `
               <div class="stat-box">
@@ -1246,14 +1348,56 @@
                 <div class="stat-val">⭐ ${totalStarsFor(p, s.id)}</div>
               </div>`).join('')}
           </div>
-          <div class="form-row" style="margin-top:14px;">
+          <div style="margin-top:12px;font-weight:700;font-size:0.9rem;color:var(--text-muted);">
+            Hari ini: <strong>${usedMin}/${totalLimit} mnt</strong> • 7 hari: <strong>${weekMinutes} mnt</strong> (${weekSessions} sesi)
+          </div>
+          <div class="weekly-chart" aria-label="Grafik menit belajar 7 hari terakhir">
+            ${week.map((d) => {
+              const pct = Math.max(d.minutes > 0 ? 10 : 4, Math.round((d.minutes / maxMin) * 100));
+              return `
+                <div class="weekly-bar-col" title="${d.key}: ${d.minutes} menit, ${d.sessions} sesi">
+                  <span class="weekly-bar-val">${d.minutes}m</span>
+                  <div class="weekly-bar-track">
+                    <div class="weekly-bar-fill ${d.isToday ? 'today' : ''}" style="height:${pct}%;"></div>
+                  </div>
+                  <span class="weekly-bar-label">${d.label}</span>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Kelola Profil & Backup -->
+        <div class="panel-card">
+          <h2 class="section-heading">🧒 Kelola Profil & Backup</h2>
+          <div class="form-row">
+            <label for="pd-profile-name">Nama Anak</label>
+            <div style="display:flex;gap:8px;">
+              <input id="pd-profile-name" type="text" class="input" maxlength="24" value="${escapeHtml(p.name)}" style="flex:1;" />
+              <button class="big-btn" id="btn-save-profile-name" type="button" style="min-height:44px;padding:0 16px;font-size:0.92rem;">Simpan</button>
+            </div>
+          </div>
+          <div class="form-row">
             <label for="pd-tier">Jenjang Usia Anak</label>
             <select id="pd-tier" class="select">
               ${TIERS.map((t) => `<option value="${t.id}" ${p.tier === t.id ? 'selected' : ''}>${t.emoji} ${t.label} (${t.age})</option>`).join('')}
             </select>
           </div>
-          <div style="font-weight:700;font-size:0.92rem;color:var(--text-muted);">
-            Durasi hari ini: <strong>${usedMin} menit</strong> dari batas <strong>${totalLimit} menit</strong>.
+          <div class="form-row">
+            <label>Maskot Pendamping</label>
+            <div class="pill-group">
+              ${['kiki', 'riri', 'bobo', 'ollie'].map((m) => `
+                <button class="choice-pill ${p.avatar === m ? 'active' : ''}" data-pd-avatar="${m}" type="button">${SUBJECTS[Object.keys(SUBJECTS).find((k) => SUBJECTS[k].mascot === m)].mascotName.split(' ')[0]}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="backup-row">
+            <button class="big-btn soft" id="btn-export-backup" type="button" style="flex:1;min-height:44px;font-size:0.9rem;">⬇️ Ekspor Backup</button>
+            <button class="big-btn soft" id="btn-import-backup" type="button" style="flex:1;min-height:44px;font-size:0.9rem;">⬆️ Impor Backup</button>
+            <input type="file" id="input-import-backup" accept="application/json,.json" style="display:none;" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">Total profil: ${appState.profiles.length}</span>
+            <button class="btn-tiny-danger" id="btn-delete-profile" type="button" ${appState.profiles.length <= 1 ? 'disabled title="Minimal harus ada 1 profil"' : ''}>🗑️ Hapus Profil Ini</button>
           </div>
         </div>
 
@@ -1330,21 +1474,36 @@
         </div>
 
         <!-- Notifikasi Pengingat & Jam Hening -->
-        <div class="panel-card">
+        <div class="panel-card" style="grid-column: 1 / -1;">
           <h2 class="section-heading">🔔 Pengingat Belajar & Jam Hening</h2>
+          ${p.reminders.length === 0 ? `<div style="font-size:0.9rem;color:var(--text-muted);font-weight:700;margin-bottom:8px;">Belum ada pengingat. Tambahkan di bawah ini.</div>` : ''}
           ${p.reminders.map((r, ri) => `
             <div class="reminder-item">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                 <strong>${SUBJECTS[r.subject]?.short || r.subject} — ${r.time}</strong>
-                <button class="switch ${r.enabled ? 'on' : ''}" data-rem-toggle="${ri}" type="button"></button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button class="switch ${r.enabled ? 'on' : ''}" data-rem-toggle="${ri}" type="button" aria-label="Toggle Pengingat"></button>
+                  <button class="btn-tiny-danger" data-rem-del="${ri}" type="button">Hapus</button>
+                </div>
               </div>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <input type="time" class="input" data-rem-time="${ri}" value="${r.time}" style="min-height:38px;" />
-                <span style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">${escapeHtml(r.message)}</span>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="time" class="input" data-rem-time="${ri}" value="${r.time}" style="min-height:38px;flex:0 0 120px;" />
+                <input type="text" class="input" data-rem-msg="${ri}" value="${escapeHtml(r.message)}" maxlength="80" style="min-height:38px;flex:1 1 200px;" placeholder="Pesan pengingat..." />
               </div>
             </div>
           `).join('')}
-          <div class="form-row" style="margin-top:8px;">
+          <div class="rem-form">
+            <div style="font-weight:800;font-size:0.88rem;color:var(--text-main);">➕ Tambah Pengingat Baru</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="new-rem-subject" class="select" style="flex:1 1 130px;min-height:40px;">
+                ${Object.values(SUBJECTS).map((s) => `<option value="${s.id}">${s.short}</option>`).join('')}
+              </select>
+              <input id="new-rem-time" type="time" class="input" value="16:30" style="flex:0 0 120px;min-height:40px;" />
+              <input id="new-rem-msg" type="text" class="input" maxlength="80" placeholder="Contoh: Yuk belajar bareng!" style="flex:2 1 180px;min-height:40px;" />
+              <button class="big-btn" id="btn-add-rem" type="button" style="min-height:40px;padding:0 16px;font-size:0.9rem;">Tambah</button>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:12px;">
             <label>Jam Hening (Quiet Hours): ${p.quietHours.start} – ${p.quietHours.end}</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="time" class="input" id="qh-start" value="${p.quietHours.start}" style="flex:1 1 120px;min-width:0;" />
@@ -1507,7 +1666,7 @@
       el.onclick = () => { ui.traceColor = el.dataset.traceColor; render(); };
     });
     const traceClear = document.getElementById('trace-clear');
-    if (traceClear) traceClear.onclick = () => { ui.traceHasInk = false; render(); };
+    if (traceClear) traceClear.onclick = () => { ui.traceHasInk = false; ui.traceDistance = 0; ui.tracePraised = false; render(); };
 
     // Engine 4: Drag & Drop / Tap builder
     document.querySelectorAll('[data-dd-idx]').forEach((el) => {
@@ -1637,8 +1796,30 @@
           saveState();
           render();
         } else {
-          showToast(`${s.emoji} ${s.name} ada di koleksimu!`);
+          ensureProfileExtras(p);
+          const idx = p.pinnedStickers.indexOf(s.id);
+          if (idx >= 0) {
+            p.pinnedStickers.splice(idx, 1);
+            showToast(`${s.emoji} ${s.name} dilepas dari papan.`);
+          } else if (p.pinnedStickers.length >= 6) {
+            showToast('Papan sudah penuh (maks 6 stiker). Lepas satu dulu ya!');
+          } else {
+            p.pinnedStickers.push(s.id);
+            showToast(`${s.emoji} ${s.name} ditempel di papan favorit!`);
+          }
+          saveState();
+          render();
         }
+      };
+    });
+    document.querySelectorAll('[data-unpin-sticker]').forEach((el) => {
+      el.onclick = () => {
+        ensureProfileExtras(p);
+        const sid = el.dataset.unpinSticker;
+        p.pinnedStickers = p.pinnedStickers.filter((id) => id !== sid);
+        SFX.tap();
+        saveState();
+        render();
       };
     });
     const rmAcc = document.getElementById('btn-remove-acc');
@@ -1705,6 +1886,91 @@
       speakText(sample, 'id-ID', { force: true });
     };
 
+    // Profile management & Backup
+    const saveNameBtn = document.getElementById('btn-save-profile-name');
+    const nameInput = document.getElementById('pd-profile-name');
+    if (saveNameBtn && nameInput) {
+      saveNameBtn.onclick = () => {
+        const next = nameInput.value.trim();
+        if (!next) return showToast('Nama anak tidak boleh kosong.');
+        p.name = next.slice(0, 24);
+        saveState();
+        showToast('Nama profil diperbarui!');
+        render();
+      };
+    }
+    document.querySelectorAll('[data-pd-avatar]').forEach((el) => {
+      el.onclick = () => {
+        p.avatar = el.dataset.pdAvatar;
+        saveState();
+        showToast('Maskot pendamping diperbarui!');
+        render();
+      };
+    });
+    const delProfileBtn = document.getElementById('btn-delete-profile');
+    if (delProfileBtn) {
+      delProfileBtn.onclick = () => {
+        if (appState.profiles.length <= 1) return showToast('Minimal harus ada 1 profil anak.');
+        if (!confirm(`Hapus profil "${p.name}" beserta semua progresnya?`)) return;
+        appState.profiles = appState.profiles.filter((x) => x.id !== p.id);
+        appState.activeProfileId = appState.profiles[0]?.id || null;
+        ui.screen = 'profile-select';
+        saveState();
+        showToast(`Profil "${p.name}" dihapus.`);
+        render();
+      };
+    }
+    const exportBtn = document.getElementById('btn-export-backup');
+    if (exportBtn) {
+      exportBtn.onclick = () => {
+        const payload = {
+          app: 'sahabat-belajar',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: appState
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sahabat-belajar-backup-${todayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh!');
+      };
+    }
+    const importBtn = document.getElementById('btn-import-backup');
+    const importInput = document.getElementById('input-import-backup');
+    if (importBtn && importInput) {
+      importBtn.onclick = () => importInput.click();
+      importInput.onchange = () => {
+        const file = importInput.files && importInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const incoming = parsed && parsed.state ? parsed.state : parsed;
+            if (!incoming || !Array.isArray(incoming.profiles) || incoming.profiles.length === 0) {
+              throw new Error('Format tidak sesuai');
+            }
+            incoming.profiles.forEach(ensureProfileExtras);
+            appState.profiles = incoming.profiles;
+            appState.activeProfileId = incoming.activeProfileId || incoming.profiles[0].id;
+            saveState();
+            showToast(`Backup dipulihkan! (${appState.profiles.length} profil)`);
+            render();
+          } catch (e) {
+            showToast('File backup tidak valid.');
+          }
+        };
+        reader.readAsText(file);
+        importInput.value = '';
+      };
+    }
+
     document.querySelectorAll('[data-rem-toggle]').forEach((el) => {
       el.onclick = () => {
         const ri = Number(el.dataset.remToggle);
@@ -1720,6 +1986,42 @@
         saveState();
       };
     });
+    document.querySelectorAll('[data-rem-msg]').forEach((el) => {
+      el.onchange = () => {
+        const ri = Number(el.dataset.remMsg);
+        p.reminders[ri].message = el.value.trim() || 'Waktunya belajar bersama!';
+        saveState();
+      };
+    });
+    document.querySelectorAll('[data-rem-del]').forEach((el) => {
+      el.onclick = () => {
+        const ri = Number(el.dataset.remDel);
+        p.reminders.splice(ri, 1);
+        saveState();
+        showToast('Pengingat dihapus.');
+        render();
+      };
+    });
+    const addRemBtn = document.getElementById('btn-add-rem');
+    if (addRemBtn) {
+      addRemBtn.onclick = () => {
+        const subj = document.getElementById('new-rem-subject')?.value || 'iqro';
+        const time = document.getElementById('new-rem-time')?.value || '16:30';
+        const msgRaw = document.getElementById('new-rem-msg')?.value.trim() || '';
+        const msg = msgRaw || `Yuk belajar ${SUBJECTS[subj]?.short || ''} bareng ${SUBJECTS[subj]?.mascotName.split(' ')[0] || ''}!`;
+        p.reminders.push({
+          id: `rem-${Date.now()}`,
+          enabled: true,
+          time,
+          days: [1, 2, 3, 4, 5, 6, 7],
+          subject: subj,
+          message: msg
+        });
+        saveState();
+        showToast('Pengingat baru ditambahkan!');
+        render();
+      };
+    }
     const qhS = document.getElementById('qh-start');
     const qhE = document.getElementById('qh-end');
     if (qhS) qhS.onchange = () => { p.quietHours.start = qhS.value; saveState(); };
@@ -1751,6 +2053,22 @@
     ctx.lineWidth = 14;
 
     let drawing = false;
+    let lastPos = null;
+    const updateTracingBadge = () => {
+      const pill = document.getElementById('tracing-status-pill');
+      if (!pill) return;
+      if (ui.traceDistance >= 140) {
+        pill.textContent = '⭐ Sudah rapi!';
+        pill.classList.add('done');
+        if (!ui.tracePraised) {
+          ui.tracePraised = true;
+          SFX.correct();
+          speakText('Wah, sudah rapi sekali! Hebat!');
+        }
+      } else if (ui.traceDistance > 25) {
+        pill.textContent = 'Bagus, lanjutkan!';
+      }
+    };
     const getPos = (e) => {
       const r = canvas.getBoundingClientRect();
       const t = e.touches ? e.touches[0] : e;
@@ -1761,6 +2079,7 @@
       drawing = true;
       ui.traceHasInk = true;
       const pos = getPos(e);
+      lastPos = pos;
       ctx.strokeStyle = ui.traceColor;
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
@@ -1771,10 +2090,15 @@
       if (!drawing) return;
       e.preventDefault();
       const pos = getPos(e);
+      if (lastPos) {
+        ui.traceDistance += Math.hypot(pos.x - lastPos.x, pos.y - lastPos.y);
+      }
+      lastPos = pos;
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
+      updateTracingBadge();
     };
-    const end = () => { drawing = false; };
+    const end = () => { drawing = false; lastPos = null; };
     canvas.addEventListener('pointerdown', start);
     canvas.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);

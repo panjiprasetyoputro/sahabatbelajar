@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sahabat-belajar-v5';
+const CACHE_NAME = 'sahabat-belajar-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const ASSETS = [
   './audio/vo/manifest.js',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
